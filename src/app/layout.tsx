@@ -15,9 +15,36 @@ const poppins = Poppins({
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getBusinessSettings();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://luxebyicce.vercel.app";
+  const title = `${s.storeName} | ${s.tagline}`;
+  const description = `${s.slogan} Shop premium handbags, ladies' shoes, slippers and fashion accessories at ${s.storeName} in ${s.location}, Ghana. Order online with MTN MoMo, Telecel Cash & card payments via Paystack.`;
   return {
-    title: { default: `${s.storeName} | ${s.tagline}`, template: `%s | ${s.storeName}` },
-    description: `${s.slogan} Shop bags, shoes, slippers and accessories at ${s.storeName}, ${s.location}.`,
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: `%s | ${s.storeName}` },
+    description,
+    keywords: [
+      s.storeName, "handbags Ghana", "ladies bags Kumasi", "women shoes Ghana",
+      "ladies slippers Ghana", "fashion accessories Ghana", "buy bags online Ghana",
+      "luxury bags Kumasi", "icce fashion", "women fashion store Ghana",
+      "MTN MoMo shopping", "Paystack Ghana store",
+    ],
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_GH",
+      url: siteUrl,
+      siteName: s.storeName,
+      title,
+      description,
+      images: [{ url: "/images/bag/b1.jpeg", width: 800, height: 800, alt: `${s.storeName} — premium fashion` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/images/bag/b1.jpeg"],
+    },
+    robots: { index: true, follow: true },
   };
 }
 
@@ -32,6 +59,30 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {settings.announcement}
             </div>
             <SiteHeader settings={settings} />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "ClothingStore",
+                  name: settings.storeName,
+                  slogan: settings.slogan,
+                  description: settings.slogan,
+                  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://luxebyicce.vercel.app",
+                  telephone: settings.whatsappPrimary || "+233247559387",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: "Kumasi",
+                    addressRegion: "Ashanti",
+                    addressCountry: "GH",
+                  },
+                  areaServed: "Ghana",
+                  priceRange: "GH₵",
+                  currenciesAccepted: "GHS",
+                  paymentAccepted: "Mobile Money, MTN MoMo, Telecel Cash, AT Money, Visa, Mastercard",
+                }),
+              }}
+            />
             <main className="flex-1">{children}</main>
             <SiteFooter settings={settings} />
           </CartProvider>
