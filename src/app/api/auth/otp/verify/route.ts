@@ -4,6 +4,7 @@ import { otpSchema } from "@/lib/validation";
 import { verifyOtpHash, normalizePhone } from "@/lib/security";
 import { createSession, logAuthEvent } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { isDbConfigured } from "@/lib/env";
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
@@ -22,6 +23,10 @@ export async function POST(req: NextRequest) {
   const parsed = otpSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid code" }, { status: 400 });
+  }
+
+  if (!isDbConfigured) {
+    return NextResponse.json({ error: "Sign-in is temporarily unavailable." }, { status: 503 });
   }
 
   const phone = normalizePhone(parsed.data.phone);

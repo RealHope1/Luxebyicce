@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { verifyPaystackSignature } from "@/lib/security";
-import { env, isPaystackConfigured } from "@/lib/env";
+import { env, isDbConfigured, isPaystackConfigured } from "@/lib/env";
 import { completeSuccessfulPayment, failPayment } from "@/services/payment";
 
 export async function POST(req: NextRequest) {
@@ -18,6 +18,10 @@ export async function POST(req: NextRequest) {
     event = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  }
+
+  if (!isDbConfigured) {
+    return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
 
   const data = event.data ?? {};

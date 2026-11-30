@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { isDbConfigured } from "@/lib/env";
 import { generateToken, sha256 } from "@/lib/security";
 import type { Profile, UserRole } from "@prisma/client";
 
@@ -48,14 +49,20 @@ export async function destroySession(): Promise<void> {
 }
 
 export async function getCurrentProfile(): Promise<(Profile & { roles: { role: UserRole }[] }) | null> {
+  if (!isDbConfigured) return null;
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
-  const session = await prisma.session.findUnique({
-    where: { tokenHash: sha256(token) },
-    include: { profile: { include: { roles: true } } },
-  });
+  let session;
+  try {
+    session = await prisma.session.findUnique({
+      where: { tokenHash: sha256(token) },
+      include: { profile: { include: { roles: true } } },
+    });
+  } catch {
+    return null;
+  }
 
   if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
   if (session.profile.suspended) return null;

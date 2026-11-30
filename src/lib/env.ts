@@ -39,6 +39,7 @@ export const env = envSchema.parse({
   CRON_SECRET: process.env.CRON_SECRET,
 });
 
+export const isDbConfigured = Boolean(env.DATABASE_URL);
 export const isSupabaseConfigured = Boolean(
   env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );

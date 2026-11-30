@@ -4,6 +4,7 @@ import { generateOrderNumber } from "@/lib/utils";
 import { getBusinessSettings } from "@/lib/business";
 import { checkoutSchema } from "@/lib/validation";
 import { normalizePhone } from "@/lib/security";
+import { isDbConfigured } from "@/lib/env";
 
 export class OrderError extends Error {
   constructor(message: string, public status = 400) {
@@ -28,6 +29,9 @@ export interface CreatedOrder {
 
 // Server-authoritative checkout: re-prices everything from the database.
 export async function createOrderFromCheckout(input: unknown, profileId?: string | null): Promise<CreatedOrder> {
+  if (!isDbConfigured) {
+    throw new OrderError("The store database is not configured yet. Please contact us on WhatsApp to place your order.", 503);
+  }
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) {
     throw new OrderError(parsed.error.issues[0]?.message ?? "Invalid checkout data");

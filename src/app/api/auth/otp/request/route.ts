@@ -12,7 +12,7 @@ import {
 import { sendOtpWhatsApp } from "@/lib/whatsapp";
 import { logAuthEvent } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
-import { env } from "@/lib/env";
+import { env, isDbConfigured } from "@/lib/env";
 
 const GENERIC_RESPONSE = { ok: true, message: "If this number can receive WhatsApp messages, a code is on its way." };
 
@@ -39,6 +39,10 @@ export async function POST(req: NextRequest) {
       { error: `Too many attempts. Try again in ${Math.max(ipLimit.retryAfterSeconds, phoneLimit.retryAfterSeconds)}s.` },
       { status: 429 }
     );
+  }
+
+  if (!isDbConfigured) {
+    return NextResponse.json({ error: "Sign-in is temporarily unavailable. Please try again later." }, { status: 503 });
   }
 
   const existing = await prisma.otpCode.findUnique({ where: { phone } });
