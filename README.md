@@ -33,9 +33,21 @@ npx prisma generate
 npm run dev                  # http://localhost:3000
 ```
 
-Admin login: sign in at `/auth/login` with the phone number set in `SEED_ADMIN_PHONE`
-(default `233200000000`). The OTP is sent via WhatsApp; in development it is also
-printed to the server console and returned as `devCode`.
+Admin login: **`/admin/login`** with phone `0247559387` (SUPER_ADMIN). Customer
+login: **`/auth/login`** — admins are rejected there unless they use the admin
+page; non-admins are rejected from `/admin/login`. The OTP is sent via WhatsApp;
+in development it is shown on screen / returned as `devCode`.
+
+## Current configuration status
+
+| Integration | Status |
+|---|---|
+| PostgreSQL (Supabase) | ✅ Connected — pooler `aws-0-eu-west-1`, schema pushed, seeded |
+| Paystack | ✅ Live keys configured (`.env.local`) — set webhook + callback URLs in dashboard |
+| Supabase Storage | ⚠️ `products` bucket created — needs `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_...`) for uploads |
+| Supabase Auth | ⬜ Optional — app uses custom OTP sessions (works without it) |
+| WhatsApp Cloud API | ⬜ Pending Meta app + approved `luxebyicce_otp` template |
+| Vercel | ⬜ Add env vars (see DEPLOYMENT.md) + redeploy |
 
 ## Project structure
 

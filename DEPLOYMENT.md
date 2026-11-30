@@ -7,15 +7,20 @@ Target architecture: **GitHub → Vercel** (app) · **Supabase** (Postgres + Aut
 ## 1. Supabase
 
 1. Create a project at https://supabase.com (pick a region close to Ghana, e.g. `eu-west-1`).
-2. **Project Settings → Database → Connection string**:
-   - `DATABASE_URL` = pooled URI (port 6543, "Transaction"/"Session" pooler) for the app.
-   - `DIRECT_URL` = direct URI (port 5432) for migrations.
+2. **Project Settings → Database → Connection string**: use the **Session
+   pooler** URI (port 5432, host `aws-N-REGION.pooler.supabase.com`, user
+   `postgres.<ref>`). Do NOT use `db.<ref>.supabase.co` — it is IPv6-only and
+   unreachable on most networks, and do NOT use the transaction pooler (6543)
+   for `DATABASE_URL` — it breaks Prisma prepared statements.
+   - `DATABASE_URL` = session pooler URI
+   - `DIRECT_URL` = same session pooler URI
 3. **Project Settings → API**: copy `Project URL`, `anon` `public` key, and `service_role` key.
 4. Apply schema: `npx prisma migrate deploy` (or `migrate dev` locally then commit migrations).
 5. Seed: `npx prisma db seed`.
-6. **Storage** (optional, for product images): create a public bucket `products`,
-   then upload images and use their public URLs in `product_images.url`.
-   The app currently accepts any absolute URL, including `/images/...` in `public/`.
+6. **Storage**: a public bucket named `products` has been created (5MB limit,
+   JPG/PNG/WebP/AVIF). Product images can be uploaded via the admin product
+   form once `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_...`) is set. URLs under
+   `/images/...` in `public/` also work without storage.
 7. **Auth**: the app uses a custom OTP + session flow. To also enable Supabase Auth
    email/social login later, configure providers in Authentication → Providers.
    RLS: Prisma connects as `postgres` (bypasses RLS). If you expose Supabase tables
@@ -57,7 +62,18 @@ inside the 24-hour customer service window.
 3. Framework preset: **Next.js** (auto-detected). Build command `npm run build`,
    output default.
 4. **Environment Variables**: add every variable from `.env.example` for
-   Production + Preview.
+   Production + Preview. Critical ones:
+   ```
+   DATABASE_URL=postgresql://postgres.<ref>:<pw>@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
+   DIRECT_URL=<same as DATABASE_URL>
+   NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_... (or legacy anon JWT)
+   SUPABASE_SERVICE_ROLE_KEY=sb_secret_... (needed for image uploads)
+   NEXT_PUBLIC_SITE_URL=https://<your-domain>
+   PAYSTACK_SECRET_KEY / NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY
+   WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID / WHATSAPP_BUSINESS_ACCOUNT_ID / WHATSAPP_OTP_TEMPLATE_NAME
+   CRON_SECRET=<long random string>
+   ```
 5. Deploy. Then configure:
    - `NEXT_PUBLIC_SITE_URL` = `https://<your-domain>` (used for Paystack callbacks).
    - Paystack dashboard webhook URL → `https://<your-domain>/api/webhooks/paystack`.
