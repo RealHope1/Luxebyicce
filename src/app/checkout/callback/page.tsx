@@ -43,7 +43,7 @@ export default async function CheckoutCallbackPage({
           <div className="flex justify-between text-[13px] mt-2"><span className="text-muted">Status</span><span className="font-bold capitalize">{order.status.toLowerCase().replace(/_/g, " ")}</span></div>
           <div className="flex justify-between text-[13px] mt-2"><span className="text-muted">Total</span><span className="font-bold text-blush-700">{formatCurrency(Number(order.total), order.currency)}</span></div>
           <p className="mt-4 text-[12px] text-muted leading-relaxed">
-            We'll send order updates on WhatsApp{order.phone ? ` to ${order.phone}` : ""}. Save your order number to track delivery.
+            We&apos;ll send order updates on WhatsApp{order.phone ? ` to ${order.phone}` : ""}. Save your order number to track delivery.
           </p>
         </div>
       )}
