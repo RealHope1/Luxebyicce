@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7d2f4a">
+  <meta name="description" content="Discover your next favourite look at Luxebyicce. Shop bags, shoes and more. Order directly on WhatsApp.">
+  <title>Luxebyicce | Elegance. Style. Quality.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">A little luxury for every day · Kumasi, Ghana</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Luxebyicce home"><span class="brand-mark">L</span><span>LUXEBYICCE<small>ELEGANCE · STYLE · QUALITY</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#shop">Shop</a><a href="#about">Our style</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="header-order" href="https://wa.me/233247559387" target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR STYLE, YOUR STATEMENT</p>
+        <h1>Look good.<br><em>Feel confident.</em><br>Carry class.</h1>
+        <p class="hero-text">Discover stylish bags, shoes, ladies’ slippers and more. Find the pieces that make every outfit feel special.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#shop">Explore collection <span>→</span></a>
+          <button class="button button-light" id="shareTop" type="button">Share this store <span>↗</span></button>
+        </div>
+        <p class="micro-note">Easy ordering · Friendly assistance · Direct WhatsApp support</p>
+      </div>
+      <div class="hero-art" aria-label="Luxebyicce fashion collection">
+        <div class="art-label">THE EVERYDAY<br><b>LUXE EDIT</b></div>
+        <div class="art-orbit"></div>
+        <div class="fashion-tile tile-one"><span>01</span><b>THE<br>DETAILS<br>MATTER.</b></div>
+        <div class="fashion-tile tile-two"><span>02</span><b>STYLE<br>THAT<br>SPEAKS.</b></div>
+        <div class="hero-stamp">LUXE<br><small>BYICCE</small></div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div><b>01</b><span>Curated style</span></div><div><b>02</b><span>Simple ordering</span></div><div><b>03</b><span>Personal assistance</span></div>
+    </section>
+
+    <section class="shop-section" id="shop">
+      <div class="section-heading">
+        <div><p class="eyebrow">FIND YOUR NEXT FAVOURITE</p><h2>Shop the collection</h2></div>
+        <p>Choose an item and tap “Order on WhatsApp”. We’ll help you confirm availability and delivery.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter products">
+        <button class="filter active" data-filter="all">All items</button>
+        <button class="filter" data-filter="bags">Bags</button>
+        <button class="filter" data-filter="shoes">Shoes</button>
+        <button class="filter" data-filter="slippers">Slippers</button>
+        <button class="filter" data-filter="more">More</button>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="share-banner" id="about">
+      <div><p class="eyebrow">GOOD STYLE IS MEANT TO BE SHARED</p><h2>See something you love?<br><em>Send it to a friend.</em></h2><p>Share the Luxebyicce collection with someone whose style you admire.</p></div>
+      <button class="button button-cream" id="shareMain" type="button">Share Luxebyicce <span>↗</span></button>
+    </section>
+
+    <section class="how-section">
+      <p class="eyebrow">A SIMPLE WAY TO SHOP</p><h2>Three steps to your next look.</h2>
+      <div class="steps">
+        <article><span>01</span><h3>Explore</h3><p>Browse the collection and choose the item you love.</p></article>
+        <article><span>02</span><h3>Message us</h3><p>Tap the WhatsApp order button to send your request.</p></article>
+        <article><span>03</span><h3>Confirm</h3><p>We’ll confirm availability, price and delivery with you.</p></article>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <div><p class="eyebrow">LET’S HELP YOU FIND YOUR STYLE</p><h2>Your style deserves<br><em>a touch of luxury.</em></h2></div>
+      <div class="contact-card"><p>Questions or ready to order?</p><a href="https://wa.me/233247559387" target="_blank" rel="noopener" class="whatsapp-link">Chat with Luxebyicce on WhatsApp <span>↗</span></a><small>WhatsApp: 024 755 9387</small><small>Also: 059 802 8565</small></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>LUXEBYICCE<small>ELEGANCE · STYLE · QUALITY</small></span></a><p>© <span id="year"></span> Luxebyicce. All style, all yours.</p><button id="shareFooter" class="text-button" type="button">Share this page ↗</button></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
