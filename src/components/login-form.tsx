@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MessageCircle, ShieldCheck } from "lucide-react";
 
-export function LoginForm() {
+export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/account";
+  const next = params.get("next") || (scope === "admin" ? "/admin" : "/account");
 
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
@@ -46,7 +46,7 @@ export function LoginForm() {
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone, code, scope }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Verification failed");
@@ -65,12 +65,14 @@ export function LoginForm() {
         <MessageCircle className="w-6 h-6 text-blush-600" />
       </div>
       <h1 className="mt-4 text-2xl font-extrabold text-ink text-center">
-        {step === "phone" ? "Sign in or create account" : "Enter your code"}
+        {scope === "admin" ? "Admin sign in" : step === "phone" ? "Sign in or create account" : "Enter your code"}
       </h1>
       <p className="mt-2 text-[13px] text-muted text-center">
-        {step === "phone"
-          ? "We'll send a one-time code to your WhatsApp — no password needed."
-          : `Code sent to ${phone}. Valid for 5 minutes.`}
+        {scope === "admin"
+          ? "Restricted area — authorized staff only."
+          : step === "phone"
+            ? "We'll send a one-time code to your WhatsApp — no password needed."
+            : `Code sent to ${phone}. Valid for 5 minutes.`}
       </p>
 
       {step === "phone" ? (

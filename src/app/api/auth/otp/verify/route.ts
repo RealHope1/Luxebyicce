@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { otpSchema } from "@/lib/validation";
 import { verifyOtpHash, normalizePhone } from "@/lib/security";
-import { createSession, logAuthEvent } from "@/lib/auth";
+import { createSession, logAuthEvent, ADMIN_ROLES } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { isDbConfigured } from "@/lib/env";
 
@@ -75,8 +75,20 @@ export async function POST(req: NextRequest) {
     update: {},
   });
 
+  // Admin scope requires an admin role — checked server-side before issuing a session.
+  if (parsed.data.scope === "admin") {
+    const roles = await prisma.profileRole.findMany({ where: { profileId: profile.id } });
+    if (!roles.some((r) => ADMIN_ROLES.includes(r.role))) {
+      await logAuthEvent("ADMIN_LOGIN_DENIED", phone, profile.id);
+      return NextResponse.json(
+        { error: "This number is not registered as an admin. Use the customer login instead." },
+        { status: 403 }
+      );
+    }
+  }
+
   await createSession(profile.id);
-  await logAuthEvent("LOGIN", phone, profile.id);
+  await logAuthEvent(parsed.data.scope === "admin" ? "ADMIN_LOGIN" : "LOGIN", phone, profile.id);
 
   return NextResponse.json({
     ok: true,

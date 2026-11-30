@@ -83,7 +83,7 @@ export const ADMIN_ROLES: UserRole[] = [
 
 export async function requireAdmin(): Promise<Profile & { roles: { role: UserRole }[] }> {
   const profile = await getCurrentProfile();
-  if (!profile || !hasRole(profile, ADMIN_ROLES)) redirect("/auth/login?next=/admin");
+  if (!profile || !hasRole(profile, ADMIN_ROLES)) redirect("/admin/login?next=/admin");
   return profile;
 }
 

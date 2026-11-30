@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
 import { Plus } from "lucide-react";
+import { deleteProduct } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin · Products" };
@@ -80,8 +81,11 @@ export default async function AdminProductsPage({
                     {p.status}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-right">
+                <td className="px-5 py-3 text-right whitespace-nowrap">
                   <Link href={`/admin/products/${p.id}/edit`} className="text-[12px] font-bold text-blush-700 hover:underline">Edit</Link>
+                  <form action={async () => { "use server"; await deleteProduct(p.id); }} className="inline ml-3">
+                    <button className="text-[12px] font-bold text-red-500 hover:underline">Remove</button>
+                  </form>
                 </td>
               </tr>
             ))}

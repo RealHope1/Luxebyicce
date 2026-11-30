@@ -9,6 +9,7 @@ export const phoneSchema = z
 export const otpSchema = z.object({
   phone: phoneSchema,
   code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  scope: z.enum(["customer", "admin"]).optional(),
 });
 
 export const checkoutSchema = z.object({

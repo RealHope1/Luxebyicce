@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct, updateProduct } from "@/app/admin/products/actions";
+import { ImageUploadField } from "@/components/image-upload";
 
 interface CategoryOption { id: string; name: string }
 
@@ -67,7 +68,7 @@ export function ProductForm({ categories, product }: { categories: CategoryOptio
         <Field label="Sizes (comma separated)"><input name="sizes" defaultValue={product?.sizes} className={inputCls} placeholder="S, M, L, XL" /></Field>
         <Field label="Colours (comma separated)"><input name="colors" defaultValue={product?.colors} className={inputCls} placeholder="Black, Tan, Blush" /></Field>
       </div>
-      <Field label="Image URL"><input name="imageUrl" type="url" defaultValue={product?.imageUrl} className={inputCls} placeholder="https://… or /images/…" /></Field>
+      <Field label="Product image"><ImageUploadField defaultUrl={product?.imageUrl} /></Field>
       <Field label="Description"><textarea name="description" rows={4} defaultValue={product?.description} className={inputCls} /></Field>
       <div className="flex gap-6">
         <label className="flex items-center gap-2 text-[13px] font-semibold text-[#5c4350]"><input type="checkbox" name="isFeatured" defaultChecked={product?.isFeatured} className="accent-blush-600" /> Featured</label>

@@ -83,7 +83,7 @@ async function main() {
   }
 
   // Admin user — phone from env, defaults to a placeholder. Log in via OTP like customers.
-  const adminPhone = (process.env.SEED_ADMIN_PHONE ?? "233200000000").replace(/\D/g, "");
+  const adminPhone = (process.env.SEED_ADMIN_PHONE ?? "0247559387").replace(/\D/g, "");
   const normalized = adminPhone.startsWith("0") ? `233${adminPhone.slice(1)}` : adminPhone;
   const admin = await prisma.profile.upsert({
     where: { phone: normalized },
