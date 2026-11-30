@@ -1,0 +1,88 @@
+# Deployment Guide — Luxebyicce
+
+Target architecture: **GitHub → Vercel** (app) · **Supabase** (Postgres + Auth + Storage) · **Paystack** (payments) · **Meta WhatsApp Cloud API** (OTP + notifications).
+
+---
+
+## 1. Supabase
+
+1. Create a project at https://supabase.com (pick a region close to Ghana, e.g. `eu-west-1`).
+2. **Project Settings → Database → Connection string**:
+   - `DATABASE_URL` = pooled URI (port 6543, "Transaction"/"Session" pooler) for the app.
+   - `DIRECT_URL` = direct URI (port 5432) for migrations.
+3. **Project Settings → API**: copy `Project URL`, `anon` `public` key, and `service_role` key.
+4. Apply schema: `npx prisma migrate deploy` (or `migrate dev` locally then commit migrations).
+5. Seed: `npx prisma db seed`.
+6. **Storage** (optional, for product images): create a public bucket `products`,
+   then upload images and use their public URLs in `product_images.url`.
+   The app currently accepts any absolute URL, including `/images/...` in `public/`.
+7. **Auth**: the app uses a custom OTP + session flow. To also enable Supabase Auth
+   email/social login later, configure providers in Authentication → Providers.
+   RLS: Prisma connects as `postgres` (bypasses RLS). If you expose Supabase tables
+   to the anon key directly, add RLS policies — the app itself always queries via
+   the server.
+
+## 2. Paystack
+
+1. Create an account at https://paystack.com → switch to **Test mode**.
+2. **Settings → API Keys & Webhooks**: copy `Secret key` (`sk_test_...`) and `Public key` (`pk_test_...`).
+3. **Settings → API Keys & Webhooks → Webhooks**: set URL to
+   `https://<your-domain>/api/webhooks/paystack` and copy the webhook secret if used.
+   (Signature verification uses `PAYSTACK_SECRET_KEY` — no separate secret needed.)
+4. Enable channels for Ghana: Mobile Money (MTN, Telecel, AT), Card.
+5. After testing, switch to **Live mode** keys — only after a full test purchase.
+
+## 3. WhatsApp Cloud API (Meta)
+
+OTP delivery requires an **approved message template** — free-form text only works
+inside the 24-hour customer service window.
+
+1. https://developers.facebook.com → create app → add **WhatsApp** product.
+2. Get a phone number + `Phone number ID` and a permanent `Access token`
+   (System User token with `whatsapp_business_messaging` permission).
+3. In **WhatsApp Manager → Message templates**, create an **authentication**
+   template (category: Authentication) named e.g. `luxebyicce_otp` with a `{{1}}`
+   code parameter and one-tap copy button if desired. Wait for approval.
+4. Set env vars: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
+   `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_OTP_TEMPLATE_NAME` (must match exactly).
+5. Test numbers can be added in the app dashboard for sandbox testing.
+
+> Cost note: WhatsApp authentication/utility conversations are billed per message
+> by Meta. Service conversations (customer-initiated) are free within the window.
+
+## 4. Vercel
+
+1. Push the repo to GitHub (already done: `RealHope1/Luxebyicce`).
+2. Vercel → **Add New → Project** → import the repo.
+3. Framework preset: **Next.js** (auto-detected). Build command `npm run build`,
+   output default.
+4. **Environment Variables**: add every variable from `.env.example` for
+   Production + Preview.
+5. Deploy. Then configure:
+   - `NEXT_PUBLIC_SITE_URL` = `https://<your-domain>` (used for Paystack callbacks).
+   - Paystack dashboard webhook URL → `https://<your-domain>/api/webhooks/paystack`.
+   - Supabase Auth redirect URLs if Supabase Auth is enabled.
+6. Run `npx prisma migrate deploy` + `npx prisma db seed` against the production
+   `DATABASE_URL` (e.g. `vercel env pull` locally, or run from CI).
+
+## 5. Post-deploy checklist
+
+- [ ] `https://<domain>` loads; products render from DB.
+- [ ] OTP request → code arrives on WhatsApp → login works.
+- [ ] Add to cart → checkout → Paystack test payment completes.
+- [ ] Webhook received (Paystack dashboard → Webhooks → logs) and order flips to
+      PAYMENT_CONFIRMED; stock decremented.
+- [ ] `/track-order` works with order number + phone.
+- [ ] Admin login with seeded phone → dashboard stats populate.
+- [ ] Vercel env vars set for Production **and** Preview.
+- [ ] Switch Paystack to live keys + WhatsApp production number when ready.
+
+## 6. Operations
+
+- **Logs**: Vercel → Deployments → Functions logs; `console.error` used for
+  payment/webhook failures (no secrets logged).
+- **Backups**: enable Supabase daily backups (Pro) or `pg_dump` cron.
+- **Rate limits**: in-memory per instance — for scale, move `src/lib/rate-limit.ts`
+  to Upstash Redis (interface is already isolated).
+- **Cron**: add a Vercel cron hitting an endpoint with `CRON_SECRET` to expire
+  stale pending orders (implementation hook: `src/app/api/cron/expire-orders`).

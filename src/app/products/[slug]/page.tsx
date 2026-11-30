@@ -1,0 +1,152 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { formatCurrency } from "@/lib/utils";
+import { ProductCard } from "@/components/product-card";
+import { ProductPurchase } from "@/components/product-purchase";
+import { Stars } from "@/components/stars";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  return { title: product?.name ?? "Product" };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  const related = await getRelatedProducts(product.id, product.categoryId);
+  const price = Number(product.price);
+  const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  const discount = compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : 0;
+  const avgRating = product.reviews.length
+    ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length
+    : 0;
+
+  const variants = product.variants.map((v) => ({
+    id: v.id,
+    name: v.name,
+    options: v.options as Record<string, string> | null,
+    priceDelta: v.priceDelta ? Number(v.priceDelta) : 0,
+    stock: v.stock,
+  }));
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <nav className="text-[12px] text-muted mb-6">
+        <Link href="/" className="hover:text-blush-700">Home</Link>
+        <span className="mx-2">/</span>
+        <Link href="/products" className="hover:text-blush-700">Shop</Link>
+        <span className="mx-2">/</span>
+        <Link href={`/products?category=${product.category.slug}`} className="hover:text-blush-700">{product.category.name}</Link>
+        <span className="mx-2">/</span>
+        <span className="text-ink font-semibold">{product.name}</span>
+      </nav>
+
+      <div className="grid lg:grid-cols-2 gap-10">
+        {/* Gallery */}
+        <ProductGallery images={product.images.map((i) => ({ url: i.url, alt: i.alt }))} name={product.name} />
+
+        {/* Info */}
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.2em] text-blush-600 uppercase">{product.category.name}</p>
+          <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ink">{product.name}</h1>
+          {product.reviews.length > 0 && (
+            <div className="mt-3 flex items-center gap-2">
+              <Stars rating={avgRating} />
+              <span className="text-[12px] text-muted">{avgRating.toFixed(1)} ({product.reviews.length} reviews)</span>
+            </div>
+          )}
+
+          <div className="mt-5 flex items-baseline gap-3">
+            <span className="text-3xl font-extrabold text-blush-700">{formatCurrency(price)}</span>
+            {compareAt && compareAt > price && (
+              <>
+                <span className="text-lg text-muted line-through">{formatCurrency(compareAt)}</span>
+                <span className="bg-blush-100 text-blush-700 text-[11px] font-bold px-2.5 py-1 rounded-full">Save {discount}%</span>
+              </>
+            )}
+          </div>
+          <p className="mt-1 text-[12px] font-semibold text-muted">
+            SKU: {product.sku} · {product.stockQuantity + variants.reduce((s, v) => s + v.stock, 0) > 0 ? "In stock" : "Out of stock"}
+          </p>
+
+          {product.description && (
+            <p className="mt-5 text-[14px] text-[#6f5560] leading-relaxed whitespace-pre-line">{product.description}</p>
+          )}
+
+          <ProductPurchase
+            product={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              price,
+              compareAtPrice: compareAt ?? undefined,
+              image: product.images[0]?.url,
+              stock: product.stockQuantity + variants.reduce((s, v) => s + v.stock, 0),
+            }}
+            variants={variants}
+          />
+        </div>
+      </div>
+
+      {/* Reviews */}
+      <section className="mt-16">
+        <h2 className="text-2xl font-extrabold text-ink mb-6">Customer reviews</h2>
+        {product.reviews.length === 0 ? (
+          <p className="text-sm text-muted bg-white rounded-2xl border border-blush-100 p-6">No reviews yet — be the first to share your thoughts after purchase.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {product.reviews.map((r) => (
+              <div key={r.id} className="bg-white rounded-2xl border border-blush-100 p-5">
+                <div className="flex items-center justify-between">
+                  <Stars rating={r.rating} />
+                  <span className="text-[11px] text-muted">{r.profile.fullName ?? "Customer"}</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[#5c4350] leading-relaxed">{r.comment}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Related */}
+      {related.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-2xl font-extrabold text-ink mb-6">You may also like</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {related.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function ProductGallery({ images, name }: { images: { url: string; alt: string | null }[]; name: string }) {
+  if (images.length === 0) {
+    return (
+      <div className="aspect-[4/5] rounded-3xl bg-gradient-to-br from-blush-100 to-blush-200 grid place-items-center text-8xl">
+        👗
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-4 gap-3">
+      <div className="col-span-4 aspect-[4/5] rounded-3xl overflow-hidden bg-blush-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={images[0].url} alt={images[0].alt ?? name} className="w-full h-full object-cover" />
+      </div>
+      {images.slice(1, 5).map((img) => (
+        <div key={img.url} className="col-span-1 aspect-square rounded-2xl overflow-hidden bg-blush-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img.url} alt={img.alt ?? name} loading="lazy" className="w-full h-full object-cover" />
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  --color-blush-50: #fdf4f6;
+  --color-blush-100: #fbe9ee;
+  --color-blush-200: #f6d6e0;
+  --color-blush-300: #ecb3c5;
+  --color-blush-400: #dd87a0;
+  --color-blush-500: #cf5f7f;
+  --color-blush-600: #c0446a;
+  --color-blush-700: #a0355c;
+  --color-blush-800: #7d2f4a;
+  --color-plum-900: #2e1620;
+  --color-ink: #35222b;
+  --color-muted: #96707c;
+
+  --shadow-soft: 0 12px 32px rgb(160 60 95 / 0.08);
+  --shadow-card: 0 16px 38px rgb(160 60 95 / 0.12);
+  --shadow-lift: 0 22px 48px rgb(160 60 95 / 0.18);
+
+  --radius-xl2: 1.5rem;
+}
+
+body {
+  background: var(--color-blush-50);
+  color: var(--color-ink);
+}
