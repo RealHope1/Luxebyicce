@@ -44,10 +44,6 @@ export async function POST(req: NextRequest) {
   });
   if (existingEvent) return NextResponse.json({ ok: true });
 
-  await prisma.paymentEvent.create({
-    data: { paymentId: payment.id, providerEventId, event: event.event ?? "unknown", payload: data as Prisma.InputJsonValue },
-  });
-
   try {
     if (event.event === "charge.success") {
       // Independently verify with Paystack before trusting the webhook.
@@ -80,6 +76,14 @@ export async function POST(req: NextRequest) {
     console.error("Webhook processing error", e);
     return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }
+
+  // Record the event only after successful processing — a 500 above lets
+  // Paystack retry, and the payment-status guard keeps retries idempotent.
+  await prisma.paymentEvent
+    .create({
+      data: { paymentId: payment.id, providerEventId, event: event.event ?? "unknown", payload: data as Prisma.InputJsonValue },
+    })
+    .catch(() => {});
 
   return NextResponse.json({ ok: true });
 }

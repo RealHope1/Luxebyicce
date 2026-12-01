@@ -42,12 +42,12 @@ in development it is shown on screen / returned as `devCode`.
 
 | Integration | Status |
 |---|---|
-| PostgreSQL (Supabase) | ✅ Connected — pooler `aws-0-eu-west-1`, schema pushed, seeded |
-| Paystack | ✅ Live keys configured (`.env.local`) — set webhook + callback URLs in dashboard |
-| Supabase Storage | ⚠️ `products` bucket created — needs `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_...`) for uploads |
+| PostgreSQL (Supabase) | ✅ Connected — transaction pooler `:6543` on Vercel, session pooler `:5432` locally; RLS enabled on all tables |
+| Paystack | ✅ Live keys configured (`.env.local` + Vercel env) — set webhook URL in dashboard |
+| Supabase Storage | ⚠️ `products` bucket created — `SUPABASE_SERVICE_ROLE_KEY` set; verify first admin upload |
 | Supabase Auth | ⬜ Optional — app uses custom OTP sessions (works without it) |
-| WhatsApp Cloud API | ⬜ Pending Meta app + approved `luxebyicce_otp` template |
-| Vercel | ⬜ Add env vars (see DEPLOYMENT.md) + redeploy |
+| WhatsApp Cloud API | ⏳ Code complete — needs Meta app + approved `luxebyicce_otp` template for production OTP delivery |
+| Vercel | ✅ Deployed — `https://luxebyicce.vercel.app`, auto-deploys from `main` |
 
 ## Project structure
 
@@ -99,6 +99,8 @@ tests/                       # Vitest unit tests
 - `docs/API.md` — API endpoint reference
 - `docs/SECURITY.md` — security model
 - `docs/DATABASE.md` — schema relationships
+- `docs/TEST_REPORT.md` — automated + manual test results
+- `docs/RELEASE_CHECKLIST.md` — production readiness gate
 
 ## Environment
 

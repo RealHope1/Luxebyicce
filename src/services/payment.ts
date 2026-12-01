@@ -12,16 +12,18 @@ export async function completeSuccessfulPayment(paymentId: string, tx: NonNullab
       include: { order: { include: { items: true } } },
     });
     if (!payment) throw new Error("Payment not found");
-    if (payment.status === "SUCCESS") return { alreadyProcessed: true as const };
 
-    await db.payment.update({
-      where: { id: payment.id },
+    // Atomic claim: only the first concurrent caller flips the status, so
+    // stock is never decremented twice for the same payment.
+    const claimed = await db.payment.updateMany({
+      where: { id: payment.id, status: { notIn: ["SUCCESS", "REFUNDED"] } },
       data: {
         status: "SUCCESS",
         paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(),
         channel: mapChannel(tx.channel),
       },
     });
+    if (claimed.count === 0) return { alreadyProcessed: true as const };
 
     // Only transition the order if it is still awaiting payment.
     if (payment.order.status === "PENDING_PAYMENT") {

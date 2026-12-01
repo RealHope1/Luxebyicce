@@ -7,25 +7,31 @@ Target architecture: **GitHub → Vercel** (app) · **Supabase** (Postgres + Aut
 ## 1. Supabase
 
 1. Create a project at https://supabase.com (pick a region close to Ghana, e.g. `eu-west-1`).
-2. **Project Settings → Database → Connection string**: use the **Session
-   pooler** URI (port 5432, host `aws-N-REGION.pooler.supabase.com`, user
-   `postgres.<ref>`). Do NOT use `db.<ref>.supabase.co` — it is IPv6-only and
-   unreachable on most networks, and do NOT use the transaction pooler (6543)
-   for `DATABASE_URL` — it breaks Prisma prepared statements.
-   - `DATABASE_URL` = session pooler URI
-   - `DIRECT_URL` = same session pooler URI
+2. **Project Settings → Database → Connection string**: use the **pooler** URI
+   (host `aws-N-REGION.pooler.supabase.com`, user `postgres.<ref>`). Do NOT use
+   `db.<ref>.supabase.co` — it is IPv6-only and unreachable on most networks.
+   - `DATABASE_URL` (Vercel/serverless): **transaction pooler**, port `6543`,
+     with `?connection_limit=1&pool_timeout=20&pgbouncer=true`. Required —
+     serverless instances otherwise exhaust the 15-client session pooler limit
+     (`EMAXCONNSESSION`). `pgbouncer=true` disables Prisma prepared statements.
+   - `DATABASE_URL` (local dev/scripts): **session pooler**, port `5432`.
+   - `DIRECT_URL` = session pooler URI (migrations only).
 3. **Project Settings → API**: copy `Project URL`, `anon` `public` key, and `service_role` key.
 4. Apply schema: `npx prisma migrate deploy` (or `migrate dev` locally then commit migrations).
-5. Seed: `npx prisma db seed`.
-6. **Storage**: a public bucket named `products` has been created (5MB limit,
+5. Enable RLS (deny-by-default for `anon`/`authenticated` roles): run
+   `supabase/migrations/20261130000000_enable_rls.sql` in the Supabase SQL editor.
+   The app connects as `postgres`, which bypasses RLS — this is defense-in-depth
+   against direct client access.
+6. Seed: `npx prisma db seed`.
+7. **Storage**: a public bucket named `products` has been created (5MB limit,
    JPG/PNG/WebP/AVIF). Product images can be uploaded via the admin product
    form once `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_...`) is set. URLs under
    `/images/...` in `public/` also work without storage.
-7. **Auth**: the app uses a custom OTP + session flow. To also enable Supabase Auth
+8. **Auth**: the app uses a custom OTP + session flow. To also enable Supabase Auth
    email/social login later, configure providers in Authentication → Providers.
-   RLS: Prisma connects as `postgres` (bypasses RLS). If you expose Supabase tables
-   to the anon key directly, add RLS policies — the app itself always queries via
-   the server.
+   RLS: Prisma connects as `postgres` (bypasses RLS). The migration in step 5
+   enables deny-by-default RLS so the `anon`/`authenticated` keys cannot read
+   tables directly — the app itself always queries via the server.
 
 ## 2. Paystack
 
