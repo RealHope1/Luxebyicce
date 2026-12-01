@@ -1,7 +1,7 @@
 import { env } from "@/lib/env";
 import { normalizePhone } from "@/lib/security";
 
-const GRAPH_API = "https://graph.facebook.com/v21.0";
+const GRAPH_API = "https://graph.facebook.com/v25.0";
 
 export interface WhatsAppSendResult {
   ok: boolean;
