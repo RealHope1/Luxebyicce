@@ -48,23 +48,39 @@ export async function POST(req: NextRequest) {
   }
 
   // Verify the Supabase access token with the auth server.
-  let email: string | null = null;
+  let supabaseUserId: string;
+  let email: string;
   try {
     const supabase = createSupabaseAdminClient();
     const { data, error } = await supabase.auth.getUser(parsed.data.accessToken);
-    if (error || !data.user?.email) {
+    if (error || !data.user?.email || !data.user.id) {
       return NextResponse.json({ error: "Invalid or expired sign-in token." }, { status: 401 });
     }
+    supabaseUserId = data.user.id;
     email = data.user.email.toLowerCase();
   } catch {
     return NextResponse.json({ error: "Could not verify sign-in." }, { status: 502 });
   }
 
-  // Find or create the app profile keyed by verified email.
-  let profile = await prisma.profile.findUnique({ where: { email } });
+  // Find or create the app profile. Prefer the immutable Supabase user id;
+  // fall back to email for profiles created before this link existed.
+  let profile = await prisma.profile.findUnique({ where: { supabaseId: supabaseUserId } });
+  if (!profile) {
+    profile = await prisma.profile.findUnique({ where: { email } });
+    if (profile) {
+      profile = await prisma.profile.update({
+        where: { id: profile.id },
+        data: { supabaseId: supabaseUserId },
+      });
+    }
+  }
   if (!profile) {
     profile = await prisma.profile.create({
-      data: { email, roles: { create: { role: "CUSTOMER" } } },
+      data: {
+        email,
+        supabaseId: supabaseUserId,
+        roles: { create: { role: "CUSTOMER" } },
+      },
     });
   }
   await prisma.profileRole.upsert({
