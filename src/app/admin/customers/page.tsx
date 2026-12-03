@@ -55,7 +55,7 @@ export default async function AdminCustomersPage({
               return (
                 <tr key={c.id} className="hover:bg-blush-50/40">
                   <td className="px-5 py-3 font-semibold text-ink">{c.fullName ?? "—"}</td>
-                  <td className="px-5 py-3 text-muted">{c.phone}</td>
+                  <td className="px-5 py-3 text-muted">{c.phone ?? c.email ?? "—"}</td>
                   <td className="px-5 py-3">{c._count.orders}</td>
                   <td className="px-5 py-3 font-bold text-blush-700">{formatCurrency(spent)}</td>
                   <td className="px-5 py-3 text-muted text-[12px]">{c.createdAt.toLocaleDateString("en-GH")}</td>

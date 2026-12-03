@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Admin dashboard</h1>
-          <p className="text-[12px] text-muted">Signed in as {profile.fullName ?? profile.phone} · {profile.roles.map((r) => r.role.toLowerCase().replace(/_/g, " ")).join(", ")}</p>
+          <p className="text-[12px] text-muted">Signed in as {profile.fullName ?? profile.phone ?? profile.email} · {profile.roles.map((r) => r.role.toLowerCase().replace(/_/g, " ")).join(", ")}</p>
         </div>
         <form action="/api/auth/logout" method="post">
           <button className="text-[12px] font-bold text-red-600 bg-red-50 px-4 py-2 rounded-full hover:bg-red-100 transition flex items-center gap-1.5">

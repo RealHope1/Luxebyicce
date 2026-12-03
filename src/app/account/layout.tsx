@@ -14,10 +14,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
         <aside>
           <div className="bg-white rounded-2xl border border-blush-100 p-5">
             <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blush-400 to-blush-700 grid place-items-center text-white font-extrabold text-lg">
-              {(profile.fullName ?? profile.phone).slice(0, 1).toUpperCase()}
+              {(profile.fullName ?? profile.phone ?? profile.email ?? "?").slice(0, 1).toUpperCase()}
             </div>
             <p className="mt-3 font-extrabold text-ink">{profile.fullName ?? "Welcome"}</p>
-            <p className="text-[12px] text-muted">{profile.phone}</p>
+            <p className="text-[12px] text-muted">{profile.phone ?? profile.email}</p>
           </div>
           <nav className="mt-4 bg-white rounded-2xl border border-blush-100 p-2 space-y-1">
             <NavLink href="/account" icon={<User className="w-4 h-4" />} label="Overview" />

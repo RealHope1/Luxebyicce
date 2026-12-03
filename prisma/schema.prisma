@@ -84,7 +84,7 @@ enum CouponType {
 
 model Profile {
   id          String   @id @default(uuid()) @db.Uuid
-  phone       String   @unique
+  phone       String?  @unique
   email       String?  @unique
   fullName    String?
   suspended   Boolean  @default(false)
