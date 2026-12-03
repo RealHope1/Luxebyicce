@@ -2,68 +2,66 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type Channel = "phone" | "email";
-type Step = "input" | "code";
+type Mode = "signin" | "signup";
 
 export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin" }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") || (scope === "admin" ? "/admin" : "/account");
 
-  const [channel, setChannel] = useState<Channel>("phone");
-  const [step, setStep] = useState<Step>("input");
-  const [identifier, setIdentifier] = useState("");
-  const [code, setCode] = useState("");
+  const [mode, setMode] = useState<Mode>("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
 
-  const isEmail = channel === "email";
-  const destination = isEmail ? identifier.trim().toLowerCase() : identifier.trim();
+  const trimmedEmail = email.trim().toLowerCase();
 
-  function startCooldown() {
-    setCooldown(60);
-    const t = setInterval(() => setCooldown((c) => (c <= 1 ? (clearInterval(t), 0) : c - 1)), 1000);
+  async function finishSignIn(accessToken: string) {
+    const res = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accessToken, scope }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error ?? "Sign-in failed");
+    router.push(next);
+    router.refresh();
   }
 
-  function switchChannel(c: Channel) {
-    setChannel(c);
-    setStep("input");
-    setIdentifier("");
-    setCode("");
-    setError("");
-    setInfo("");
-  }
-
-  async function requestCode(e: { preventDefault(): void }) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(""); setInfo(""); setLoading(true);
     try {
-      if (isEmail) {
-        const supabase = getSupabaseBrowserClient();
-        const { error: otpError } = await supabase.auth.signInWithOtp({
-          email: destination,
-          options: { shouldCreateUser: true },
+      const supabase = getSupabaseBrowserClient();
+
+      if (mode === "signup") {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: trimmedEmail,
+          password,
         });
-        if (otpError) throw new Error(otpError.message);
-        setStep("code");
-        setInfo(`We emailed a 6-digit code to ${destination}. Check spam if it doesn't arrive.`);
+        if (signUpError) throw new Error(signUpError.message);
+        if (data.session) {
+          await finishSignIn(data.session.access_token);
+        } else {
+          setInfo("Account created — check your email to confirm, then sign in.");
+          setMode("signin");
+          setPassword("");
+        }
       } else {
-        const res = await fetch("/api/auth/otp/request", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: identifier }),
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password,
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Could not send code");
-        setStep("code");
-        setInfo(data.devCode ? `Dev mode: your code is ${data.devCode}` : "We sent a 6-digit code to your WhatsApp.");
+        if (signInError) throw new Error(signInError.message);
+        if (!data.session) throw new Error("Sign-in failed — please try again.");
+        await finishSignIn(data.session.access_token);
       }
-      startCooldown();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -71,160 +69,101 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
     }
   }
 
-  async function verifyCode(e: React.FormEvent) {
-    e.preventDefault();
-    setError(""); setLoading(true);
-    try {
-      if (isEmail) {
-        const supabase = getSupabaseBrowserClient();
-        const { data, error: otpError } = await supabase.auth.verifyOtp({
-          email: destination,
-          token: code,
-          type: "email",
-        });
-        if (otpError || !data.session) {
-          throw new Error(otpError?.message ?? "Invalid or expired code");
-        }
-        const res = await fetch("/api/auth/session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accessToken: data.session.access_token, scope }),
-        });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error ?? "Sign-in failed");
-      } else {
-        const res = await fetch("/api/auth/otp/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: identifier, code, scope }),
-        });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error ?? "Verification failed");
-      }
-      router.push(next);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const title =
-    scope === "admin" ? "Admin sign in" : step === "input" ? "Sign in or create account" : "Enter your code";
+  const title = scope === "admin" ? "Admin sign in" : mode === "signin" ? "Welcome back" : "Create your account";
   const subtitle =
     scope === "admin"
       ? "Restricted area — authorized staff only."
-      : step === "input"
-        ? isEmail
-          ? "We'll email you a one-time code — no password needed."
-          : "We'll send a one-time code to your WhatsApp — no password needed."
-        : `Code sent to ${destination}. Valid for a few minutes.`;
+      : mode === "signin"
+        ? "Sign in to track orders, save addresses and check out faster."
+        : "Join Luxebyicce — it takes less than a minute.";
 
   return (
     <div className="bg-white rounded-3xl border border-blush-100 shadow-card p-8">
       <div className="w-12 h-12 rounded-2xl bg-blush-100 grid place-items-center mx-auto">
-        {isEmail ? <Mail className="w-6 h-6 text-blush-600" /> : <MessageCircle className="w-6 h-6 text-blush-600" />}
+        <Lock className="w-6 h-6 text-blush-600" />
       </div>
       <h1 className="mt-4 text-2xl font-extrabold text-ink text-center">{title}</h1>
       <p className="mt-2 text-[13px] text-muted text-center">{subtitle}</p>
 
-      {scope === "customer" && step === "input" && (
+      {scope === "customer" && (
         <div className="mt-5 grid grid-cols-2 gap-1.5 p-1.5 bg-blush-50 rounded-2xl border border-blush-100">
           {(
             [
-              { key: "phone" as Channel, label: "WhatsApp", icon: Phone },
-              { key: "email" as Channel, label: "Email", icon: Mail },
+              { key: "signin" as Mode, label: "Sign in" },
+              { key: "signup" as Mode, label: "Create account" },
             ]
-          ).map(({ key, label, icon: Icon }) => (
+          ).map(({ key, label }) => (
             <button
               key={key}
               type="button"
-              onClick={() => switchChannel(key)}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-bold transition ${
-                channel === key
+              onClick={() => { setMode(key); setError(""); setInfo(""); }}
+              className={`rounded-xl py-2.5 text-[13px] font-bold transition ${
+                mode === key
                   ? "bg-white text-blush-700 shadow-sm border border-blush-200"
                   : "text-muted hover:text-ink"
               }`}
             >
-              <Icon className="w-4 h-4" /> {label}
+              {label}
             </button>
           ))}
         </div>
       )}
 
-      {step === "input" ? (
-        <form onSubmit={requestCode} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-[11px] font-bold tracking-wide text-muted uppercase mb-1.5">
-              {isEmail ? "Email address" : "WhatsApp number"}
-            </label>
+      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+        <div>
+          <label className="block text-[11px] font-bold tracking-wide text-muted uppercase mb-1.5">Email address</label>
+          <div className="relative">
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blush-400" />
             <input
-              type={isEmail ? "email" : "tel"}
+              type="email"
               required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={isEmail ? "you@example.com" : "024 123 4567"}
-              className="w-full rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-4 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
             />
           </div>
-          {error && <p className="text-[13px] text-red-600 font-semibold">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-blush-500 to-blush-700 text-white font-bold text-sm py-3.5 rounded-full hover:opacity-95 transition disabled:opacity-50"
-          >
-            {loading ? "Sending…" : isEmail ? "Email me a code" : "Send code via WhatsApp"}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={verifyCode} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-[11px] font-bold tracking-wide text-muted uppercase mb-1.5">6-digit code</label>
+        </div>
+        <div>
+          <label className="block text-[11px] font-bold tracking-wide text-muted uppercase mb-1.5">Password</label>
+          <div className="relative">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blush-400" />
             <input
-              type="text"
-              inputMode="numeric"
-              pattern="\d{6}"
-              maxLength={6}
+              type={showPassword ? "text" : "password"}
               required
-              autoFocus
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              placeholder="••••••"
-              className="w-full rounded-xl border border-blush-200 bg-blush-50 px-4 py-3.5 text-center text-2xl font-extrabold tracking-[0.5em] outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+              minLength={mode === "signup" ? 8 : 1}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+              className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-11 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
             />
-          </div>
-          {info && <p className="text-[13px] text-green-700 font-semibold bg-green-50 rounded-xl px-4 py-2.5">{info}</p>}
-          {error && <p className="text-[13px] text-red-600 font-semibold">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-blush-500 to-blush-700 text-white font-bold text-sm py-3.5 rounded-full hover:opacity-95 transition disabled:opacity-50"
-          >
-            {loading ? "Verifying…" : "Verify & sign in"}
-          </button>
-          <div className="flex items-center justify-between">
             <button
               type="button"
-              onClick={() => { setStep("input"); setCode(""); setError(""); }}
-              className="text-[12px] font-bold text-muted hover:text-ink"
+              onClick={() => setShowPassword((s) => !s)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-blush-400 hover:text-blush-600"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              ← Change {isEmail ? "email" : "number"}
-            </button>
-            <button
-              type="button"
-              disabled={cooldown > 0}
-              onClick={requestCode}
-              className="text-[12px] font-bold text-blush-700 hover:underline disabled:text-muted disabled:no-underline"
-            >
-              {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-        </form>
-      )}
+        </div>
+
+        {info && <p className="text-[13px] text-green-700 font-semibold bg-green-50 rounded-xl px-4 py-2.5">{info}</p>}
+        {error && <p className="text-[13px] text-red-600 font-semibold">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-gradient-to-r from-blush-500 to-blush-700 text-white font-bold text-sm py-3.5 rounded-full hover:opacity-95 transition disabled:opacity-50"
+        >
+          {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+        </button>
+      </form>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-muted">
-        <ShieldCheck className="w-3.5 h-3.5 text-blush-500" /> Secured with one-time codes — no passwords stored
+        <ShieldCheck className="w-3.5 h-3.5 text-blush-500" /> Passwords are hashed and stored by Supabase Auth — never by us
       </p>
     </div>
   );
