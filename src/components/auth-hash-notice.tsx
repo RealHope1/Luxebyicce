@@ -16,6 +16,9 @@ export function AuthHashNotice() {
     const raw = window.location.hash.replace(/^#/, "");
     if (!raw) return;
     const params = new URLSearchParams(raw);
+    const searchParams = new URLSearchParams(window.location.search);
+    const rawNext = searchParams.get("next") ?? "";
+    const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
     const errorCode = params.get("error_code") ?? params.get("error");
     const description = params.get("error_description");
     const accessToken = params.get("access_token");
@@ -54,8 +57,15 @@ export function AuthHashNotice() {
           throw new Error(body.error ?? "Sign-in failed");
         }
         setNotice({ kind: "success", text: "You're signed in — redirecting…" });
-        router.push(window.location.pathname.startsWith("/admin") ? "/admin" : "/account");
-        router.refresh();
+        if (window.location.pathname === "/auth/verified") {
+          // Already on the success page — it handles the countdown redirect.
+          router.refresh();
+        } else {
+          router.push(
+            next ?? (window.location.pathname.startsWith("/admin") ? "/admin" : "/account")
+          );
+          router.refresh();
+        }
       })
       .catch((err) => {
         setNotice({
