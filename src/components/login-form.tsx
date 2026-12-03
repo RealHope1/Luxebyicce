@@ -44,6 +44,7 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: trimmedEmail,
           password,
+          options: { emailRedirectTo: `${window.location.origin}/auth/login` },
         });
         if (signUpError) throw new Error(signUpError.message);
         if (data.session) {
