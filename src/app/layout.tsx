@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { QueryProvider } from "@/components/query-provider";
 import { CartProvider } from "@/components/cart-provider";
+import { AuthHashNotice } from "@/components/auth-hash-notice";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             />
             <main className="flex-1">{children}</main>
             <SiteFooter settings={settings} />
+            <AuthHashNotice />
           </CartProvider>
         </QueryProvider>
       </body>
