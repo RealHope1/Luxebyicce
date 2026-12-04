@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Method = "otp" | "password";
@@ -63,7 +63,9 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: trimmedEmail,
         options: {
-          shouldCreateUser: true,
+          // Admin sign-in must never create accounts — only existing
+          // Supabase users can request a code on the admin portal.
+          shouldCreateUser: scope !== "admin",
           emailRedirectTo: `${window.location.origin}/auth/verified?next=${encodeURIComponent(next)}`,
         },
       });
@@ -139,15 +141,26 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
           : "Sign in to track orders, save addresses and check out faster.";
 
   return (
-    <div className="bg-white rounded-3xl border border-blush-100 shadow-card p-8">
-      <div className="w-12 h-12 rounded-2xl bg-blush-100 grid place-items-center mx-auto">
-        <Mail className="w-6 h-6 text-blush-600" />
+    <div className={`rounded-3xl border shadow-card p-8 ${scope === "admin" ? "bg-ink border-ink/10" : "bg-white border-blush-100"}`}>
+      <div className={`w-12 h-12 rounded-2xl grid place-items-center mx-auto ${scope === "admin" ? "bg-white/10" : "bg-blush-100"}`}>
+        {scope === "admin" ? (
+          <ShieldAlert className="w-6 h-6 text-blush-400" />
+        ) : (
+          <Mail className="w-6 h-6 text-blush-600" />
+        )}
       </div>
-      <h1 className="mt-4 text-2xl font-extrabold text-ink text-center">{title}</h1>
-      <p className="mt-2 text-[13px] text-muted text-center">{subtitle}</p>
+      <h1 className={`mt-4 text-2xl font-extrabold text-center ${scope === "admin" ? "text-white" : "text-ink"}`}>{title}</h1>
+      <p className={`mt-2 text-[13px] text-center ${scope === "admin" ? "text-white/60" : "text-muted"}`}>{subtitle}</p>
+      {scope === "admin" && (
+        <p className="mt-3 text-center">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.18em] uppercase text-blush-300 bg-white/10 border border-white/15 rounded-full px-3 py-1">
+            <ShieldCheck className="w-3 h-3" /> Authorized personnel only
+          </span>
+        </p>
+      )}
 
       {step === "input" && (
-        <div className="mt-5 grid grid-cols-2 gap-1.5 p-1.5 bg-blush-50 rounded-2xl border border-blush-100">
+        <div className={`mt-5 grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border ${scope === "admin" ? "bg-white/10 border-white/15" : "bg-blush-50 border-blush-100"}`}>
           {(
             [
               { key: "otp" as Method, label: "Email code" },
@@ -160,8 +173,12 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
               onClick={() => switchMethod(key)}
               className={`rounded-xl py-2.5 text-[13px] font-bold transition ${
                 method === key
-                  ? "bg-white text-blush-700 shadow-sm border border-blush-200"
-                  : "text-muted hover:text-ink"
+                  ? scope === "admin"
+                    ? "bg-white text-ink shadow-sm"
+                    : "bg-white text-blush-700 shadow-sm border border-blush-200"
+                  : scope === "admin"
+                    ? "text-white/60 hover:text-white"
+                    : "text-muted hover:text-ink"
               }`}
             >
               {label}
@@ -227,7 +244,7 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-4 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-4 py-3 text-base outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
               />
             </div>
           </div>
@@ -253,7 +270,7 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-4 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-4 py-3 text-base outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
               />
             </div>
           </div>
@@ -268,7 +285,7 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Your password"
-                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-11 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+                className="w-full rounded-xl border border-blush-200 bg-blush-50 pl-11 pr-11 py-3 text-base outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
               />
               <button
                 type="button"
@@ -291,8 +308,8 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
         </form>
       )}
 
-      <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-muted">
-        <ShieldCheck className="w-3.5 h-3.5 text-blush-500" /> One-time codes expire quickly and work once
+      <p className={`mt-6 flex items-center justify-center gap-1.5 text-[11px] ${scope === "admin" ? "text-white/40" : "text-muted"}`}>
+        <ShieldCheck className={`w-3.5 h-3.5 ${scope === "admin" ? "text-blush-400" : "text-blush-500"}`} /> One-time codes expire quickly and work once
       </p>
     </div>
   );
