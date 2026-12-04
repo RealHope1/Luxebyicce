@@ -16,7 +16,7 @@ const poppins = Poppins({
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getBusinessSettings();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://luxebyicce.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop";
   const title = `${s.storeName} | ${s.tagline}`;
   const description = `${s.slogan} Shop premium handbags, ladies' shoes, slippers and fashion accessories at ${s.storeName} in ${s.location}, Ghana. Order online with MTN MoMo, Telecel Cash & card payments via Paystack.`;
   return {
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   name: settings.storeName,
                   slogan: settings.slogan,
                   description: settings.slogan,
-                  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://luxebyicce.vercel.app",
+                  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop",
                   telephone: settings.whatsappPrimary || "+233247559387",
                   address: {
                     "@type": "PostalAddress",

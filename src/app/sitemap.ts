@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://luxebyicce.vercel.app";
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop";
   const staticRoutes = ["", "/products", "/cart", "/checkout", "/track-order", "/auth/login"].map((p) => ({
     url: `${base}${p}`,
     lastModified: new Date(),

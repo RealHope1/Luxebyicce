@@ -12,7 +12,7 @@ const envSchema = z.object({
 
   PAYSTACK_SECRET_KEY: z.string().optional(),
   NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: z.string().optional(),
-  NEXT_PUBLIC_SITE_URL: z.string().url().default("https://luxebyicce.vercel.app"),
+  NEXT_PUBLIC_SITE_URL: z.string().url().default("https://icceclassic.shop"),
 
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
