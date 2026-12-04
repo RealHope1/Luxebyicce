@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createProduct, updateProduct } from "@/app/admin/products/actions";
+import { createProduct, updateProduct } from "@/app/admin/(dashboard)/products/actions";
 import { ImageUploadField } from "@/components/image-upload";
 
 interface CategoryOption { id: string; name: string }

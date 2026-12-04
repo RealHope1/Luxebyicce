@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, hasRole } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
-import { updateOrderStatus, processRefund } from "@/app/admin/orders/actions";
+import { updateOrderStatus, processRefund } from "@/app/admin/(dashboard)/orders/actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order detail" };

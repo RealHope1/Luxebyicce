@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, hasRole } from "@/lib/auth";
 import { getBusinessSettings } from "@/lib/business";
-import { saveSettings } from "@/app/admin/settings/actions";
+import { saveSettings } from "@/app/admin/(dashboard)/settings/actions";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
