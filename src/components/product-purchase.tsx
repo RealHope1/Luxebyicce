@@ -28,13 +28,37 @@ interface Props {
 
 export function ProductPurchase({ product, variants }: Props) {
   const { add } = useCart();
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [variantId, setVariantId] = useState<string | undefined>(
     variants.length === 1 ? variants[0].id : undefined
   );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const selected = variants.find((v) => v.id === variantId);
+  // Option keys shared by variants (e.g. size, color) -> dropdown selectors.
+  const optionKeys = Array.from(
+    new Set(variants.flatMap((v) => Object.keys(v.options ?? {})))
+  );
+  const hasOptions = optionKeys.length > 0;
+
+  const selected = hasOptions
+    ? variants.find((v) =>
+        optionKeys.every((k) => v.options?.[k] === selectedOptions[k])
+      )
+    : variants.find((v) => v.id === variantId);
+
+  const optionValues = (key: string) =>
+    Array.from(
+      new Set(
+        variants
+          .map((v) => v.options?.[key])
+          .filter((val): val is string => Boolean(val))
+      )
+    ).sort((a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? Number(a) - Number(b) : a.localeCompare(b)));
+
+  const chooseOption = (key: string, value: string) => {
+    setSelectedOptions((prev) => ({ ...prev, [key]: value }));
+  };
   const unitPrice = product.price + (selected?.priceDelta ?? 0);
   const stock = selected ? selected.stock : product.stock;
   const outOfStock = stock <= 0 || (!selected && variants.length > 0 && !variantId);
@@ -59,7 +83,41 @@ export function ProductPurchase({ product, variants }: Props) {
 
   return (
     <div className="mt-8 space-y-5">
-      {variants.length > 0 && (
+      {variants.length > 0 && hasOptions && (
+        <div className="grid grid-cols-2 gap-3">
+          {optionKeys.map((key) => (
+            <div key={key}>
+              <label className="block text-[11px] font-bold tracking-[0.18em] text-muted uppercase mb-1.5">
+                {key.charAt(0).toUpperCase() + key.slice(1)}
+              </label>
+              <select
+                value={selectedOptions[key] ?? ""}
+                onChange={(e) => chooseOption(key, e.target.value)}
+                className="w-full rounded-xl border border-blush-200 bg-white px-4 py-3 text-sm font-semibold text-ink outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
+              >
+                <option value="">Select {key}</option>
+                {optionValues(key).map((val) => {
+                  const match = variants.find(
+                    (v) =>
+                      v.options?.[key] === val &&
+                      optionKeys.every(
+                        (k) => k === key || !selectedOptions[k] || v.options?.[k] === selectedOptions[k]
+                      )
+                  );
+                  return (
+                    <option key={val} value={val} disabled={match ? match.stock <= 0 : false}>
+                      {val}
+                      {match && match.stock <= 0 ? " — out of stock" : ""}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {variants.length > 0 && !hasOptions && (
         <div>
           <p className="text-[11px] font-bold tracking-[0.18em] text-muted uppercase mb-2.5">
             Options{selected ? ` — ${selected.name}` : ""}
