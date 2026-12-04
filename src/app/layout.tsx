@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { getBusinessSettings } from "@/lib/business";
@@ -13,6 +13,12 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f7e8ec",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getBusinessSettings();
