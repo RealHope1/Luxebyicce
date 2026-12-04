@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 export interface BusinessSettings {
@@ -28,7 +29,7 @@ const DEFAULTS: BusinessSettings = {
   announcement: "A little luxury for every day · Kumasi, Ghana",
 };
 
-export async function getBusinessSettings(): Promise<BusinessSettings> {
+async function fetchBusinessSettings(): Promise<BusinessSettings> {
   try {
     const rows = await prisma.setting.findMany();
     const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
@@ -57,3 +58,5 @@ export function whatsappLink(phone: string, message?: string): string {
   const base = `https://wa.me/${phone.replace(/\D/g, "")}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+export const getBusinessSettings = unstable_cache(fetchBusinessSettings, ["business-settings"], { revalidate: 60, tags: ["business-settings"] });

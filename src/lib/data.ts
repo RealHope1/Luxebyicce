@@ -1,9 +1,19 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { Category, Product, Prisma } from "@prisma/client";
 
+const PUBLIC_REVALIDATE = 60;
+
+function cached<Args extends unknown[], R>(
+  fn: (...args: Args) => Promise<R>,
+  key: string
+) {
+  return unstable_cache(fn, [key], { revalidate: PUBLIC_REVALIDATE, tags: [key] });
+}
+
 export type CategoryWithCover = Category & { coverImage: string | null };
 
-export async function getCategories(): Promise<CategoryWithCover[]> {
+async function fetchCategories(): Promise<CategoryWithCover[]> {
   try {
     const categories = await prisma.category.findMany({
       where: { isActive: true },
@@ -24,9 +34,11 @@ export async function getCategories(): Promise<CategoryWithCover[]> {
   }
 }
 
+export const getCategories = cached(fetchCategories, "categories");
+
 export type ProductWithImages = Product & { images: { url: string; alt: string | null }[]; category: Category };
 
-export async function getProducts(query: {
+async function fetchProducts(query: {
   q?: string;
   categorySlug?: string;
   minPrice?: number;
@@ -92,7 +104,9 @@ export async function getProducts(query: {
   }
 }
 
-export async function getProductBySlug(slug: string) {
+export const getProducts = cached(fetchProducts, "products");
+
+async function fetchProductBySlug(slug: string) {
   try {
     return await prisma.product.findFirst({
       where: { slug, status: "ACTIVE" },
@@ -113,7 +127,9 @@ export async function getProductBySlug(slug: string) {
   }
 }
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
+export const getProductBySlug = cached(fetchProductBySlug, "product-by-slug");
+
+async function fetchRelatedProducts(productId: string, categoryId: string, limit = 4) {
   try {
     return await prisma.product.findMany({
       where: { status: "ACTIVE", categoryId, id: { not: productId } },
@@ -125,7 +141,9 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
   }
 }
 
-export async function getPromotions() {
+export const getRelatedProducts = cached(fetchRelatedProducts, "related-products");
+
+async function fetchPromotions() {
   try {
     const now = new Date();
     return await prisma.promotion.findMany({
@@ -140,3 +158,5 @@ export async function getPromotions() {
     return [];
   }
 }
+
+export const getPromotions = cached(fetchPromotions, "promotions");

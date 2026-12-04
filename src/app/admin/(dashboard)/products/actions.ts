@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, logAudit, hasRole } from "@/lib/auth";
@@ -52,6 +52,7 @@ export async function createProduct(formData: FormData) {
     return { error: e instanceof Error && e.message.includes("Unique") ? "Slug or SKU already exists." : "Could not create product." };
   }
   revalidatePath("/admin/products");
+  revalidateTag("products", "max"); revalidateTag("product-by-slug", "max"); revalidateTag("related-products", "max"); revalidateTag("categories", "max");
   redirect("/admin/products");
 }
 
@@ -98,6 +99,7 @@ export async function updateProduct(id: string, formData: FormData) {
     return { error: "Could not update product." };
   }
   revalidatePath("/admin/products");
+  revalidateTag("products", "max"); revalidateTag("product-by-slug", "max"); revalidateTag("related-products", "max"); revalidateTag("categories", "max");
   redirect("/admin/products");
 }
 
@@ -107,6 +109,7 @@ export async function deleteProduct(id: string) {
   await prisma.product.update({ where: { id }, data: { status: "ARCHIVED" } });
   await logAudit(profile.id, profile.roles[0]?.role, "PRODUCT_ARCHIVE", "product", id);
   revalidatePath("/admin/products");
+  revalidateTag("products", "max"); revalidateTag("product-by-slug", "max"); revalidateTag("related-products", "max"); revalidateTag("categories", "max");
   return { ok: true };
 }
 

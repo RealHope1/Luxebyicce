@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, logAudit, hasRole } from "@/lib/auth";
 import { z } from "zod";
@@ -50,5 +50,6 @@ export async function saveSettings(formData: FormData) {
   await logAudit(profile.id, profile.roles[0]?.role, "SETTINGS_UPDATE", "settings", null, { keys: entries.map(([k]) => k) });
   revalidatePath("/admin/settings");
   revalidatePath("/", "layout");
+  revalidateTag("business-settings", "max");
   return { ok: true };
 }
