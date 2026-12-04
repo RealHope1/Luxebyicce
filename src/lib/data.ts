@@ -1,12 +1,24 @@
 import { prisma } from "@/lib/prisma";
 import type { Category, Product, Prisma } from "@prisma/client";
 
-export async function getCategories(): Promise<Category[]> {
+export type CategoryWithCover = Category & { coverImage: string | null };
+
+export async function getCategories(): Promise<CategoryWithCover[]> {
   try {
-    return await prisma.category.findMany({
+    const categories = await prisma.category.findMany({
       where: { isActive: true },
       orderBy: { position: "asc" },
+      include: {
+        products: {
+          take: 1,
+          include: { images: { take: 1, orderBy: { position: "asc" } } },
+        },
+      },
     });
+    return categories.map(({ products, ...c }) => ({
+      ...c,
+      coverImage: c.imageUrl ?? products[0]?.images[0]?.url ?? null,
+    }));
   } catch {
     return [];
   }

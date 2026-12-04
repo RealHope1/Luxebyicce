@@ -37,9 +37,15 @@ export default async function HomePage() {
                 className="group bg-white rounded-2xl border border-blush-100 p-5 text-center hover:border-blush-300 hover:shadow-card hover:-translate-y-1 transition-all duration-300 animate-fade-up"
                 style={{ animationDelay: `${i * 50}ms` }}
               >
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blush-100 to-blush-200 grid place-items-center text-2xl group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
-                  🛍️
-                </div>
+                {c.coverImage ? (
+                  <div className="relative w-16 h-16 mx-auto rounded-2xl overflow-hidden group-hover:scale-105 group-hover:-rotate-2 transition-transform duration-300 shadow-sm">
+                    <img src={c.coverImage} alt={c.name} className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                ) : (
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blush-100 to-blush-200 grid place-items-center text-2xl group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                    🛍️
+                  </div>
+                )}
                 <p className="mt-3 text-[13px] font-bold text-ink group-hover:text-blush-700">{c.name}</p>
               </Link>
             ))}
