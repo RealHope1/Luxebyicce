@@ -5,6 +5,9 @@ import { formatCurrency } from "@/lib/utils";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchase } from "@/components/product-purchase";
 import { Stars } from "@/components/stars";
+import { productAdText, whatsappShareUrl } from "@/lib/share";
+import { getBusinessSettings } from "@/lib/business";
+import { MessageCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const related = await getRelatedProducts(product.id, product.categoryId);
+  const settings = await getBusinessSettings();
   const price = Number(product.price);
   const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
   const discount = compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : 0;
@@ -91,6 +95,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             }}
             variants={variants}
           />
+
+          {/* Share */}
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <a
+              href={whatsappShareUrl(
+                productAdText({
+                  name: product.name,
+                  price,
+                  compareAtPrice: compareAt,
+                  slug: product.slug,
+                  storeName: settings.storeName,
+                })
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[12.5px] font-bold text-white bg-[#25D366] px-5 py-2.5 rounded-full hover:opacity-90 transition"
+            >
+              <MessageCircle className="w-4 h-4" /> Share on WhatsApp
+            </a>
+          </div>
         </div>
       </div>
 
