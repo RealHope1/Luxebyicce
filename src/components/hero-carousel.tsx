@@ -17,6 +17,16 @@ const INTERVAL_MS = 6000;
 export function HeroCarousel({ waLink }: { waLink: string }) {
   const [current, setCurrent] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
+  // Videos autoplay on desktop; on phones / data-saver connections we show
+  // the poster first and only stream video after the user taps play.
+  const [videoEnabled, setVideoEnabled] = useState(false);
+
+  useEffect(() => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    const t = setTimeout(() => setVideoEnabled(!(coarse || saveData)), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -37,7 +47,8 @@ export function HeroCarousel({ waLink }: { waLink: string }) {
   return (
     <section className="relative h-[78vh] min-h-[520px] max-h-[820px] overflow-hidden bg-plum-900">
       {/* Video layers — only current + previous are mounted for bandwidth */}
-      {[previous, current].filter((v): v is number => v !== null).map((idx) => (
+      {videoEnabled &&
+        [previous, current].filter((v): v is number => v !== null).map((idx) => (
         <video
           key={idx}
           src={SLIDES[idx].src}
@@ -52,6 +63,28 @@ export function HeroCarousel({ waLink }: { waLink: string }) {
           }`}
         />
       ))}
+
+      {/* Poster fallback for touch / data-saver devices — tap to stream */}
+      {!videoEnabled && (
+        <button
+          type="button"
+          onClick={() => setVideoEnabled(true)}
+          aria-label="Play video"
+          className="absolute inset-0 w-full h-full"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={SLIDES[current].poster}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover animate-hero-zoom"
+          />
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="w-16 h-16 rounded-full bg-white/90 backdrop-blur grid place-items-center shadow-lift">
+              <span className="w-0 h-0 border-y-[10px] border-y-transparent border-l-[16px] border-l-blush-700 ml-1" />
+            </span>
+          </span>
+        </button>
+      )}
 
       {/* Legibility gradients */}
       <div className="absolute inset-0 bg-gradient-to-t from-plum-900/80 via-plum-900/20 to-plum-900/30" />
