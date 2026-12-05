@@ -59,4 +59,4 @@ export function whatsappLink(phone: string, message?: string): string {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
-export const getBusinessSettings = unstable_cache(fetchBusinessSettings, ["business-settings"], { revalidate: 60, tags: ["business-settings"] });
+export const getBusinessSettings = unstable_cache(fetchBusinessSettings, ["business-settings"], { revalidate: 300, tags: ["business-settings"] });

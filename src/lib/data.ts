@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { Category, Product, Prisma } from "@prisma/client";
 
-const PUBLIC_REVALIDATE = 60;
+const PUBLIC_REVALIDATE = 300;
 
 function cached<Args extends unknown[], R>(
   fn: (...args: Args) => Promise<R>,
