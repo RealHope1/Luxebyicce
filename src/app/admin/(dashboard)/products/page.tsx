@@ -38,7 +38,7 @@ export default async function AdminProductsPage({
         </Link>
       </div>
 
-      <div className="bg-white rounded-2xl border border-blush-100 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-blush-100 overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead className="bg-blush-50 text-left text-[10px] font-bold tracking-[0.14em] uppercase text-muted">
             <tr>

@@ -37,7 +37,7 @@ export default async function AdminCustomersPage({
         <button className="bg-ink text-white text-[12px] font-bold px-4 py-2 rounded-full">Search</button>
       </form>
 
-      <div className="bg-white rounded-2xl border border-blush-100 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-blush-100 overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead className="bg-blush-50 text-left text-[10px] font-bold tracking-[0.14em] uppercase text-muted">
             <tr>
