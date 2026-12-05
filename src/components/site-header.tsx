@@ -74,10 +74,30 @@ export function SiteHeader({ settings }: { settings: BusinessSettings }) {
               name="q"
               type="search"
               placeholder="Search products..."
-              className="w-full rounded-full border border-blush-200 bg-blush-50 pl-10 pr-4 py-2 text-sm outline-none focus:border-blush-400"
+              className="w-full rounded-full border border-blush-200 bg-blush-50 pl-10 pr-4 py-2 text-base outline-none focus:border-blush-400"
             />
           </div>
         </form>
+
+        {/* Mobile quick-nav — horizontally scrollable */}
+        <nav className="md:hidden -mx-4 px-4 pb-2.5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {[
+            { href: "/products", label: "Shop all" },
+            { href: "/products?category=new-arrivals", label: "New arrivals" },
+            { href: "/products?category=special-offers", label: "Special offers" },
+            { href: "/products?category=heels", label: "Heels" },
+            { href: "/products?category=handbags", label: "Handbags" },
+            { href: "/track-order", label: "Track order" },
+          ].map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold text-[#5c4350] bg-blush-50 border border-blush-100 hover:bg-blush-100 hover:text-blush-700 transition"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );

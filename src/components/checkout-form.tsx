@@ -175,7 +175,7 @@ export function CheckoutForm({ settings }: { settings: BusinessSettings }) {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200";
+  "w-full rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-base lg:text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

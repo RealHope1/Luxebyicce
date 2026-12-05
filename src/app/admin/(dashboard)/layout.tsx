@@ -31,9 +31,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
 
       <div className="grid lg:grid-cols-[220px_1fr] gap-6">
-        <nav className="bg-white rounded-2xl border border-blush-100 p-2 h-fit space-y-1">
+        <nav className="bg-white rounded-2xl border border-blush-100 p-2 h-fit flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-[#5c4350] hover:bg-blush-100 hover:text-blush-700 transition">
+            <Link key={item.href} href={item.href} className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-[#5c4350] hover:bg-blush-100 hover:text-blush-700 transition whitespace-nowrap shrink-0 lg:shrink">
               <item.icon className="w-4 h-4" /> {item.label}
             </Link>
           ))}

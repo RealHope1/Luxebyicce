@@ -55,10 +55,10 @@ export default async function ProductsPage({
       <p className="text-[13px] text-muted mt-1">{total} product{total === 1 ? "" : "s"} found</p>
 
       {/* Filters */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="mt-6 flex items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link
           href="/products"
-          className={`px-4 py-2 rounded-full text-[12px] font-bold border transition ${
+          className={`shrink-0 px-4 py-2 rounded-full text-[12px] font-bold border transition ${
             !query.category ? "bg-blush-700 text-white border-blush-700" : "bg-white text-[#5c4350] border-blush-200 hover:border-blush-400"
           }`}
         >
@@ -68,7 +68,7 @@ export default async function ProductsPage({
           <Link
             key={c.id}
             href={`/products?category=${c.slug}`}
-            className={`px-4 py-2 rounded-full text-[12px] font-bold border transition ${
+            className={`shrink-0 px-4 py-2 rounded-full text-[12px] font-bold border transition ${
               query.category === c.slug ? "bg-blush-700 text-white border-blush-700" : "bg-white text-[#5c4350] border-blush-200 hover:border-blush-400"
             }`}
           >

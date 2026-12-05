@@ -19,7 +19,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
             <p className="mt-3 font-extrabold text-ink">{profile.fullName ?? "Welcome"}</p>
             <p className="text-[12px] text-muted">{profile.phone ?? profile.email}</p>
           </div>
-          <nav className="mt-4 bg-white rounded-2xl border border-blush-100 p-2 space-y-1">
+          <nav className="mt-4 bg-white rounded-2xl border border-blush-100 p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <NavLink href="/account" icon={<User className="w-4 h-4" />} label="Overview" />
             <NavLink href="/account/orders" icon={<Package className="w-4 h-4" />} label="My orders" />
             <NavLink href="/account/addresses" icon={<MapPin className="w-4 h-4" />} label="Addresses" />
@@ -37,7 +37,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
 
 function NavLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-[#5c4350] hover:bg-blush-100 hover:text-blush-700 transition">
+    <Link href={href} className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-[#5c4350] hover:bg-blush-100 hover:text-blush-700 transition whitespace-nowrap shrink-0 lg:shrink">
       {icon} {label}
     </Link>
   );

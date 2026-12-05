@@ -34,7 +34,7 @@ export default function CartPage() {
         <div className="space-y-4">
           {lines.map((l) => (
             <div key={`${l.productId}-${l.variantId ?? "base"}`} className="bg-white rounded-2xl border border-blush-100 p-4 flex gap-4">
-              <Link href={`/products/${l.slug}`} className="w-24 h-28 sm:w-28 sm:h-32 rounded-xl overflow-hidden bg-blush-100 shrink-0">
+              <Link href={`/products/${l.slug}`} className="w-20 h-24 sm:w-28 sm:h-32 rounded-xl overflow-hidden bg-blush-100 shrink-0">
                 {l.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={l.image} alt={l.name} className="w-full h-full object-cover" />
@@ -48,7 +48,7 @@ export default function CartPage() {
                 </Link>
                 {l.variantName && <p className="text-[12px] text-muted mt-0.5">{l.variantName}</p>}
                 <p className="text-[13px] font-extrabold text-blush-700 mt-1.5">{formatCurrency(l.price)}</p>
-                <div className="mt-3 flex items-center gap-3">
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <div className="flex items-center border border-blush-200 rounded-full">
                     <button onClick={() => updateQty(l.productId, l.variantId, l.quantity - 1)} className="w-8 h-8 grid place-items-center text-blush-700" aria-label="Decrease"><Minus className="w-3.5 h-3.5" /></button>
                     <span className="w-8 text-center text-[13px] font-bold">{l.quantity}</span>

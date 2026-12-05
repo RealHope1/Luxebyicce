@@ -141,7 +141,7 @@ export function LoginForm({ scope = "customer" }: { scope?: "customer" | "admin"
           : "Sign in to track orders, save addresses and check out faster.";
 
   return (
-    <div className={`rounded-3xl border shadow-card p-8 ${scope === "admin" ? "bg-ink border-ink/10" : "bg-white border-blush-100"}`}>
+    <div className={`rounded-3xl border shadow-card p-6 sm:p-8 ${scope === "admin" ? "bg-ink border-ink/10" : "bg-white border-blush-100"}`}>
       <div className={`w-12 h-12 rounded-2xl grid place-items-center mx-auto ${scope === "admin" ? "bg-white/10" : "bg-blush-100"}`}>
         {scope === "admin" ? (
           <ShieldAlert className="w-6 h-6 text-blush-400" />
