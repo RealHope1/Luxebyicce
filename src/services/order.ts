@@ -97,7 +97,7 @@ export async function createOrderFromCheckout(input: unknown, profileId?: string
     if (!product) throw new OrderError(`Product ${item.productId} not found`);
 
     let unitPrice = product.price;
-    let stock = product.stockQuantity;
+    const stock = product.stockQuantity;
     let name = product.name;
     let sku: string | null = product.sku;
     let variantId: string | null = null;
@@ -106,7 +106,6 @@ export async function createOrderFromCheckout(input: unknown, profileId?: string
       const variant = product.variants.find((v) => v.id === item.variantId && v.isActive);
       if (!variant) throw new OrderError("Selected option is unavailable");
       variantId = variant.id;
-      stock = variant.stock;
       unitPrice = new Prisma.Decimal(Number(product.price) + Number(variant.priceDelta ?? 0));
       name = `${product.name} — ${variant.name}`;
       sku = variant.sku ?? sku;

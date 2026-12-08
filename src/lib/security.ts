@@ -60,3 +60,15 @@ export function verifyPaystackSignature(rawBody: string, signature: string, secr
 export function sha256(input: string): string {
   return createHmac("sha256", "lx-static").update(input).digest("hex");
 }
+
+// Meta webhook signatures: X-Hub-Signature-256 = "sha256=" + HMAC-SHA256(rawBody, appSecret)
+export function verifyWhatsAppSignature(rawBody: string, signature: string, appSecret: string): boolean {
+  const expected = "sha256=" + createHmac("sha256", appSecret).update(rawBody).digest("hex");
+  try {
+    const a = Buffer.from(expected, "utf8");
+    const b = Buffer.from(signature, "utf8");
+    return a.length === b.length && timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}

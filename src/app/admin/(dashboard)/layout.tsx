@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin, hasRole, ADMIN_ROLES } from "@/lib/auth";
-import { LayoutDashboard, Package, ShoppingCart, Users, Settings, LogOut, Megaphone } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, Users, Settings, LogOut, Megaphone, Send } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/marketing", label: "WhatsApp ads", icon: Megaphone },
+  { href: "/admin/ads", label: "Ad campaigns", icon: Send },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },

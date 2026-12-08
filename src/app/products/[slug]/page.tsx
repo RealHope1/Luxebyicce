@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
           <p className="mt-1 text-[12px] font-semibold text-muted">
-            SKU: {product.sku} · {product.stockQuantity + variants.reduce((s, v) => s + v.stock, 0) > 0 ? "In stock" : "Out of stock"}
+            SKU: {product.sku} · {product.stockQuantity > 0 ? "In stock" : "Out of stock"}
           </p>
 
           {product.description && (
@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               price,
               compareAtPrice: compareAt ?? undefined,
               image: product.images[0]?.url,
-              stock: product.stockQuantity + variants.reduce((s, v) => s + v.stock, 0),
+              stock: product.stockQuantity,
             }}
             variants={variants}
           />

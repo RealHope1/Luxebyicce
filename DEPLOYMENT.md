@@ -61,6 +61,46 @@ inside the 24-hour customer service window.
 > Cost note: WhatsApp authentication/utility conversations are billed per message
 > by Meta. Service conversations (customer-initiated) are free within the window.
 
+## 3b. WhatsApp Ad Campaigns (admin → Ad campaigns)
+
+The ad engine sends interactive product cards (image header + promo body +
+SHOP NOW button) to opted-in subscribers via the WhatsApp Cloud API.
+
+**Environment variables**
+
+| Variable | Purpose |
+|---|---|
+| `WHATSAPP_ACCESS_TOKEN` | Permanent System User token (`whatsapp_business_messaging`) |
+| `WHATSAPP_PHONE_NUMBER_ID` | Sender phone number ID |
+| `WHATSAPP_BUSINESS_ACCOUNT_ID` | WABA ID (already used elsewhere) |
+| `WHATSAPP_APP_SECRET` | Meta app secret — verifies `X-Hub-Signature-256` on the webhook |
+| `WHATSAPP_VERIFY_TOKEN` | Any random string you choose — used in the webhook handshake |
+| `WHATSAPP_PROMO_TEMPLATE_NAME` | *(optional)* approved marketing template for broadcasts outside the 24h window |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | *(optional)* AI-generated promo copy; template copy is used when unset |
+| `CRON_SECRET` | Already required — protects `/api/cron/campaigns` |
+
+**Meta webhook setup**
+
+1. In the Meta app → WhatsApp → Configuration, set the callback URL to
+   `https://icceclassic.shop/api/webhooks/whatsapp` and the verify token to
+   your `WHATSAPP_VERIFY_TOKEN` value. Subscribe to the `messages` field.
+2. The webhook handles inbound `STOP`/`UNSUBSCRIBE`/`END` (opt-out),
+   `START`/`SUBSCRIBE` and any other inbound message (opt-in), plus
+   `delivered`/`read`/`failed` status receipts which update campaign stats.
+
+**Messaging rules**
+
+- Interactive product cards and free-form text only reach subscribers inside
+  the 24-hour customer service window. For cold promotional broadcasts you
+  must use an **approved marketing template** — create one in WhatsApp
+  Manager (category: Marketing) and set `WHATSAPP_PROMO_TEMPLATE_NAME`.
+  Template messages can't carry image headers/buttons, so they are best used
+  for the intro broadcast; product cards go to warm subscribers.
+- Campaigns are throttled (~3 msg/sec) and batched; the Vercel cron
+  (`*/5 * * * *` → `/api/cron/campaigns`) activates scheduled campaigns and
+  continues in-flight sends. Products already queued in an unfinished
+  campaign are skipped automatically (duplicate-ad protection).
+
 ## 4. Vercel
 
 1. Push the repo to GitHub (already done: `RealHope1/Luxebyicce`).

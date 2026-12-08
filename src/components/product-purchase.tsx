@@ -60,11 +60,13 @@ export function ProductPurchase({ product, variants }: Props) {
     setSelectedOptions((prev) => ({ ...prev, [key]: value }));
   };
   const unitPrice = product.price + (selected?.priceDelta ?? 0);
-  const stock = selected ? selected.stock : product.stock;
-  const outOfStock = stock <= 0 || (!selected && variants.length > 0 && !variantId);
+  const stock = product.stock;
+  const needsVariant = variants.length > 0 && !selected;
+  const outOfStock = stock <= 0;
+  const canPurchase = !outOfStock && !needsVariant;
 
   const addToCart = () => {
-    if (outOfStock) return;
+    if (!canPurchase) return;
     add({
       productId: product.id,
       variantId: selected?.id,
@@ -96,21 +98,11 @@ export function ProductPurchase({ product, variants }: Props) {
                 className="w-full rounded-xl border border-blush-200 bg-white px-4 py-3 text-sm font-semibold text-ink outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200"
               >
                 <option value="">Select {key}</option>
-                {optionValues(key).map((val) => {
-                  const match = variants.find(
-                    (v) =>
-                      v.options?.[key] === val &&
-                      optionKeys.every(
-                        (k) => k === key || !selectedOptions[k] || v.options?.[k] === selectedOptions[k]
-                      )
-                  );
-                  return (
-                    <option key={val} value={val} disabled={match ? match.stock <= 0 : false}>
-                      {val}
-                      {match && match.stock <= 0 ? " — out of stock" : ""}
-                    </option>
-                  );
-                })}
+                {optionValues(key).map((val) => (
+                  <option key={val} value={val}>
+                    {val}
+                  </option>
+                ))}
               </select>
             </div>
           ))}
@@ -128,15 +120,13 @@ export function ProductPurchase({ product, variants }: Props) {
                 key={v.id}
                 type="button"
                 onClick={() => setVariantId(v.id)}
-                disabled={v.stock <= 0}
                 className={`px-4 py-2.5 rounded-full text-[12px] font-bold border transition ${
                   variantId === v.id
                     ? "bg-blush-700 text-white border-blush-700"
                     : "bg-white text-[#5c4350] border-blush-200 hover:border-blush-400"
-                } disabled:opacity-40 disabled:cursor-not-allowed`}
+                }`}
               >
                 {v.name}
-                {v.stock <= 0 && " (out)"}
               </button>
             ))}
           </div>
@@ -172,15 +162,15 @@ export function ProductPurchase({ product, variants }: Props) {
         <button
           type="button"
           onClick={addToCart}
-          disabled={outOfStock}
+          disabled={!canPurchase}
           className="inline-flex items-center gap-2 bg-blush-700 hover:bg-blush-800 disabled:bg-muted/40 text-white font-bold text-sm px-8 py-4 rounded-full transition shadow-[0_14px_28px_rgba(192,68,106,0.32)]"
         >
           <ShoppingBag className="w-4 h-4" /> {added ? "Added to cart ✓" : "Add to cart"}
         </button>
         <a
-          href={outOfStock ? undefined : `/checkout?buy=${product.id}${selected ? `&variant=${selected.id}` : ""}&qty=${quantity}`}
+          href={canPurchase ? `/checkout?buy=${product.id}${selected ? `&variant=${selected.id}` : ""}&qty=${quantity}` : undefined}
           className={`inline-flex items-center gap-2 font-bold text-sm px-8 py-4 rounded-full transition ${
-            outOfStock
+            !canPurchase
               ? "bg-muted/30 text-muted cursor-not-allowed"
               : "bg-ink hover:bg-plum-900 text-white"
           }`}

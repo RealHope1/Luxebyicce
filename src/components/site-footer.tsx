@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { BusinessSettings } from "@/lib/business";
 import { whatsappLink } from "@/lib/business";
@@ -9,9 +10,13 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid gap-10 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2.5 mb-4">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blush-500 to-blush-700 grid place-items-center text-white font-extrabold">
-              L
-            </span>
+            <Image
+              src="/logo.png"
+              alt={settings.storeName}
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded-xl object-cover"
+            />
             <span className="text-sm font-extrabold tracking-[0.14em]">
               {settings.storeName.toUpperCase()}
             </span>

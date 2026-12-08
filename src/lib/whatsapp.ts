@@ -9,6 +9,31 @@ export interface WhatsAppSendResult {
   error?: string;
 }
 
+async function postToGraph(payload: Record<string, unknown>): Promise<WhatsAppSendResult> {
+  if (!env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
+    return { ok: false, error: "WhatsApp credentials not configured" };
+  }
+  const res = await fetch(`${GRAPH_API}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: json?.error?.message ?? `HTTP ${res.status}` };
+  return { ok: true, messageId: json?.messages?.[0]?.id };
+}
+
+function basePayload(to: string) {
+  return {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: normalizePhone(to),
+  };
+}
+
 // Sends a free-form text message (only works inside the 24h customer service window).
 export async function sendWhatsAppText(to: string, body: string): Promise<WhatsAppSendResult> {
   if (!env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
@@ -68,6 +93,54 @@ export async function sendWhatsAppTemplate(
   const json = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, error: json?.error?.message ?? `HTTP ${res.status}` };
   return { ok: true, messageId: json?.messages?.[0]?.id };
+}
+
+// Sends an image message (product photo) with a caption.
+// Caption supports *bold*, ~strikethrough~, _italic_ and clickable links.
+export async function sendWhatsAppImage(
+  to: string,
+  imageUrl: string,
+  caption?: string
+): Promise<WhatsAppSendResult> {
+  return postToGraph({
+    ...basePayload(to),
+    type: "image",
+    image: { link: imageUrl, ...(caption ? { caption: caption.slice(0, 1024) } : {}) },
+  });
+}
+
+export interface ProductCardMessage {
+  imageUrl?: string | null;
+  body: string; // max ~1024 chars
+  footer?: string;
+  buttonText?: string; // max 20 chars
+  buttonUrl: string;
+}
+
+// Sends a WhatsApp interactive product card: image header + promo body +
+// a "SHOP NOW" call-to-action button that deep-links to the product page.
+export async function sendWhatsAppProductCard(
+  to: string,
+  card: ProductCardMessage
+): Promise<WhatsAppSendResult> {
+  const interactive: Record<string, unknown> = {
+    type: "cta_url",
+    body: { text: card.body.slice(0, 1024) },
+    action: {
+      name: "cta_url",
+      parameters: {
+        display_text: (card.buttonText ?? "SHOP NOW").slice(0, 20),
+        url: card.buttonUrl,
+      },
+    },
+  };
+  if (card.imageUrl) {
+    interactive.header = { type: "image", image: { link: card.imageUrl } };
+  }
+  if (card.footer) {
+    interactive.footer = { text: card.footer.slice(0, 60) };
+  }
+  return postToGraph({ ...basePayload(to), type: "interactive", interactive });
 }
 
 export async function sendOtpWhatsApp(phone: string, code: string): Promise<WhatsAppSendResult> {

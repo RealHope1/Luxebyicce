@@ -77,6 +77,24 @@ enum NotificationChannel {
   IN_APP
 }
 
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+enum CampaignMessageStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
 enum CouponType {
   PERCENT
   FIXED
@@ -163,6 +181,7 @@ model Product {
   orderItems   OrderItem[]
   wishlistItems WishlistItem[]
   reviews      Review[]
+  campaignProducts CampaignProduct[]
 
   @@index([categoryId, status])
   @@index([status, isFeatured])
@@ -514,4 +533,79 @@ model OtpCode {
 model Setting {
   key   String @id
   value String
+}
+
+model WhatsAppSubscriber {
+  id        String   @id @default(uuid()) @db.Uuid
+  phone     String   @unique // normalized digits, e.g. 233XXXXXXXXX
+  name      String?
+  optedIn   Boolean  @default(true)
+  source    String? // "whatsapp", "admin", "import"
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages CampaignMessage[]
+
+  @@index([optedIn])
+}
+
+model AdCampaign {
+  id           String         @id @default(uuid()) @db.Uuid
+  name         String
+  headline     String?
+  intro        String? // optional intro broadcast text sent before product cards
+  status       CampaignStatus @default(DRAFT)
+  productFilter Json? // snapshot of selection criteria for auditing
+  scheduledAt  DateTime?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  createdBy    String?        @db.Uuid
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  products CampaignProduct[]
+  messages CampaignMessage[]
+
+  @@index([status, scheduledAt])
+}
+
+model CampaignProduct {
+  id         String   @id @default(uuid()) @db.Uuid
+  campaignId String   @db.Uuid
+  productId  String   @db.Uuid
+  position   Int      @default(0)
+  adCopy     String? // optional per-product promo text override
+  createdAt  DateTime @default(now())
+
+  campaign AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  product  Product    @relation(fields: [productId], references: [id])
+
+  @@unique([campaignId, productId])
+  @@index([campaignId])
+}
+
+model CampaignMessage {
+  id           String                 @id @default(uuid()) @db.Uuid
+  campaignId   String                 @db.Uuid
+  subscriberId String                 @db.Uuid
+  phone        String // snapshot of subscriber phone at queue time
+  productId    String?                @db.Uuid
+  productName  String?
+  kind         String                 @default("product_card") // "intro" | "product_card" | "template"
+  status       CampaignMessageStatus  @default(PENDING)
+  waMessageId  String?
+  error        String?
+  attempts     Int                    @default(0)
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  readAt       DateTime?
+  createdAt    DateTime               @default(now())
+
+  campaign   AdCampaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriber WhatsAppSubscriber  @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, status])
+  @@index([phone])
+  @@index([waMessageId])
 }

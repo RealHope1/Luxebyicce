@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Search, ShoppingBag, User, Menu } from "lucide-react";
 import type { BusinessSettings } from "@/lib/business";
 import { CartCount } from "@/components/cart-count";
@@ -9,9 +10,14 @@ export function SiteHeader({ settings }: { settings: BusinessSettings }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-500 to-blush-700 grid place-items-center text-white font-extrabold text-lg shadow-[0_8px_18px_rgba(192,68,106,0.35)]">
-              L
-            </span>
+            <Image
+              src="/logo.png"
+              alt={settings.storeName}
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-2xl object-cover shadow-[0_8px_18px_rgba(192,68,106,0.35)]"
+              priority
+            />
             <span className="leading-tight">
               <span className="block text-[15px] font-extrabold tracking-[0.14em] text-ink">
                 {settings.storeName.toUpperCase()}
