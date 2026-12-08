@@ -63,8 +63,13 @@ export async function createAdCampaign(formData: FormData) {
       scheduledAt: scheduledAt?.toISOString() ?? null,
     });
     if (d.sendNow) {
-      // Kick off the first batch immediately; the cron worker continues the rest.
-      await processCampaignBatch(campaign.id, 40, true).catch(() => {});
+      // Drain as many messages as fit in the action's time budget; the cron
+      // worker (or external cron hitting /api/cron/campaigns) continues the rest.
+      const deadline = Date.now() + 45_000;
+      while (Date.now() < deadline) {
+        const r = await processCampaignBatch(campaign.id, 40, true).catch(() => null);
+        if (!r || r.finished || r.processed === 0) break;
+      }
     }
     redirect(`/admin/ads/${campaign.id}`);
   } catch (e) {

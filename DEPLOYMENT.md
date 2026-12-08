@@ -96,9 +96,14 @@ SHOP NOW button) to opted-in subscribers via the WhatsApp Cloud API.
   Manager (category: Marketing) and set `WHATSAPP_PROMO_TEMPLATE_NAME`.
   Template messages can't carry image headers/buttons, so they are best used
   for the intro broadcast; product cards go to warm subscribers.
-- Campaigns are throttled (~3 msg/sec) and batched; the Vercel cron
-  (`*/5 * * * *` → `/api/cron/campaigns`) activates scheduled campaigns and
-  continues in-flight sends. Products already queued in an unfinished
+- Campaigns are throttled (~3 msg/sec) and batched; `/api/cron/campaigns`
+  activates scheduled campaigns and drains in-flight sends within the
+  function time budget. The Hobby plan allows only **one Vercel cron per
+  day** (`vercel.json` runs it daily at 06:00 UTC as a fallback). For
+  near-real-time delivery, point a free external cron (e.g. cron-job.org)
+  at `https://icceclassic.shop/api/cron/campaigns` every 5 minutes with
+  header `Authorization: Bearer <CRON_SECRET>` — or upgrade to Pro for
+  frequent Vercel crons. Products already queued in an unfinished
   campaign are skipped automatically (duplicate-ad protection).
 
 ## 4. Vercel

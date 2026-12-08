@@ -15,7 +15,18 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const results = await processDueCampaigns(40);
+    // Hobby plan allows only one cron invocation per day, so each run drains
+    // as many queued messages as fit inside the function's time budget.
+    // For faster delivery, point an external cron (e.g. cron-job.org) at this
+    // endpoint every few minutes with `Authorization: Bearer $CRON_SECRET`.
+    const deadline = Date.now() + 50_000;
+    let results = await processDueCampaigns(40);
+    while (Date.now() < deadline && results.some((r) => (r as { remaining?: number }).remaining > 0)) {
+      const next = await processDueCampaigns(40);
+      const progressed = next.some((r) => (r as { processed?: number }).processed > 0);
+      results = next;
+      if (!progressed) break;
+    }
     return NextResponse.json({ ok: true, results });
   } catch (e) {
     console.error("campaign cron error", e);
