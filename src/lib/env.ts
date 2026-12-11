@@ -26,6 +26,8 @@ const envSchema = z.object({
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
 
   CRON_SECRET: z.string().optional(),
+
+  GOOGLE_SITE_VERIFICATION: z.string().optional(),
 });
 
 export const env = envSchema.parse({
@@ -48,6 +50,7 @@ export const env = envSchema.parse({
   OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   OPENAI_MODEL: process.env.OPENAI_MODEL,
   CRON_SECRET: process.env.CRON_SECRET,
+  GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
 });
 
 export const isDbConfigured = Boolean(env.DATABASE_URL);

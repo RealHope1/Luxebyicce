@@ -1,11 +1,46 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getCategories, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { productQuerySchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Shop all products" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop";
+  const categorySlug = typeof sp.category === "string" ? sp.category : undefined;
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+
+  if (categorySlug) {
+    const categories = await getCategories();
+    const cat = categories.find((c) => c.slug === categorySlug);
+    if (cat) {
+      const title = `${cat.name} in Ghana — Shop Online`;
+      const description = `Shop authentic ${cat.name.toLowerCase()} online at Luxebyicce in Kumasi, Ghana. Premium quality, secure MoMo & card payments, fast delivery nationwide.`;
+      return {
+        title,
+        description,
+        alternates: { canonical: `${base}/products?category=${cat.slug}` },
+        openGraph: { title, description, url: `${base}/products?category=${cat.slug}` },
+      };
+    }
+  }
+  if (q) {
+    const title = `"${q}" — Search Results`;
+    return { title, robots: { index: false } };
+  }
+  return {
+    title: "Shop Luxury Fashion — Handbags, Heels & Slippers | Luxebyicce",
+    description:
+      "Shop premium handbags, ladies' heels, slippers and fashion accessories online at Luxebyicce. Order with MTN MoMo, Telecel Cash or card — delivered across Ghana.",
+    alternates: { canonical: `${base}/products` },
+  };
+}
 
 export default async function ProductsPage({
   searchParams,

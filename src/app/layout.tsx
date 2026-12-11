@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { getBusinessSettings } from "@/lib/business";
+import { env } from "@/lib/env";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { QueryProvider } from "@/components/query-provider";
@@ -52,6 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
       images: ["/images/bag/b1.jpeg"],
     },
     robots: { index: true, follow: true },
+    verification: env.GOOGLE_SITE_VERIFICATION
+      ? { google: env.GOOGLE_SITE_VERIFICATION }
+      : undefined,
   };
 }
 
@@ -75,6 +79,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   name: settings.storeName,
                   slogan: settings.slogan,
                   description: settings.slogan,
+                  logo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/logo.jpeg`,
+                  image: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/images/bag/b1.jpeg`,
                   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop",
                   telephone: settings.whatsappPrimary || "+233247559387",
                   address: {

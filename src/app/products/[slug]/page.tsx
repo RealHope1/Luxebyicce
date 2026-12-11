@@ -14,7 +14,34 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return { title: product?.name ?? "Product" };
+  if (!product) return { title: "Product not found" };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop";
+  const url = `${siteUrl}/products/${product.slug}`;
+  const price = Number(product.price);
+  const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  const description =
+    product.description?.slice(0, 155) ??
+    `Buy ${product.name} at ${product.category.name} — ${formatCurrency(price)} with MoMo, Telecel Cash or card. Delivered across Ghana by ${"Luxebyicce"}.`;
+  const image = product.images[0]?.url;
+  const absoluteImage = image?.startsWith("http") ? image : image ? `${siteUrl}${image}` : undefined;
+  return {
+    title: `${product.name} — ${formatCurrency(price)}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      title: product.name,
+      description,
+      images: absoluteImage ? [{ url: absoluteImage, alt: product.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: absoluteImage ? [absoluteImage] : undefined,
+    },
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -39,8 +66,60 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     stock: v.stock,
   }));
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.name,
+        description: product.description ?? `${product.name} by Luxebyicce`,
+        sku: product.sku,
+        brand: { "@type": "Brand", name: settings.storeName },
+        category: product.category.name,
+        image: product.images.map((i) => (i.url.startsWith("http") ? i.url : `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}${i.url}`)),
+        offers: {
+          "@type": "Offer",
+          url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/products/${product.slug}`,
+          priceCurrency: "GHS",
+          price,
+          availability:
+            product.stockQuantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@type": "Organization", name: settings.storeName },
+        },
+        ...(avgRating > 0 && {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: avgRating.toFixed(1),
+            reviewCount: product.reviews.length,
+          },
+        }),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop" },
+          { "@type": "ListItem", position: 2, name: "Shop", item: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/products` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.category.name,
+            item: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/products?category=${product.category.slug}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: product.name,
+            item: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/products/${product.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="text-[12px] text-muted mb-6">
         <Link href="/" className="hover:text-blush-700">Home</Link>
         <span className="mx-2">/</span>

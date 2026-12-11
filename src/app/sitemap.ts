@@ -8,7 +8,11 @@ const getSitemapProducts = unstable_cache(
   () =>
     prisma.product.findMany({
       where: { status: "ACTIVE" },
-      select: { slug: true, updatedAt: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        images: { select: { url: true }, orderBy: { position: "asc" }, take: 1 },
+      },
     }),
   ["sitemap-products"],
   { revalidate: 300, tags: ["products"] }
@@ -23,11 +27,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p === "" ? 1 : 0.7,
   }));
 
-  let products: { slug: string; updatedAt: Date }[] = [];
+  let products: Awaited<ReturnType<typeof getSitemapProducts>> = [];
   try {
     products = await getSitemapProducts();
   } catch {}
-
   return [
     ...staticRoutes,
     ...products.map((p) => ({
@@ -35,6 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,
+      images: p.images[0]?.url
+        ? [p.images[0].url.startsWith("http") ? p.images[0].url : `${base}${p.images[0].url}`]
+        : undefined,
     })),
   ];
 }

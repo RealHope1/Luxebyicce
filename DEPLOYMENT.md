@@ -136,6 +136,8 @@ SHOP NOW button) to opted-in subscribers via the WhatsApp Cloud API.
      schema.org `sameAs` for SEO.
    - Project Node.js version: **22.x** (Project Settings → General). Newer
      versions can fail build provisioning on the Hobby plan.
+   - `GOOGLE_SITE_VERIFICATION` = token from Google Search Console →
+     Settings → Ownership verification. Then submit `sitemap.xml` in GSC.
 6. Run `npx prisma migrate deploy` + `npx prisma db seed` against the production
    `DATABASE_URL` (e.g. `vercel env pull` locally, or run from CI).
 
