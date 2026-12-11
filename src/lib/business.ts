@@ -10,6 +10,10 @@ export interface BusinessSettings {
   whatsappPrimary: string;
   whatsappSecondary: string;
   email: string;
+  instagramUrl: string;
+  tiktokUrl: string;
+  facebookUrl: string;
+  googleBusinessUrl: string;
   deliveryFeeGhs: number;
   freeDeliveryThresholdGhs: number | null;
   announcement: string;
@@ -24,6 +28,10 @@ const DEFAULTS: BusinessSettings = {
   whatsappPrimary: "233247559387",
   whatsappSecondary: "233598028565",
   email: "hello@luxebyicce.com",
+  instagramUrl: "https://www.instagram.com/luxebyicce/",
+  tiktokUrl: "https://www.tiktok.com/@luxebyicce",
+  facebookUrl: "https://www.facebook.com/luxebyicce",
+  googleBusinessUrl: "",
   deliveryFeeGhs: 15,
   freeDeliveryThresholdGhs: 500,
   announcement: "A little luxury for every day · Kumasi, Ghana",
@@ -42,6 +50,10 @@ async function fetchBusinessSettings(): Promise<BusinessSettings> {
       whatsappPrimary: map.whatsappPrimary ?? DEFAULTS.whatsappPrimary,
       whatsappSecondary: map.whatsappSecondary ?? DEFAULTS.whatsappSecondary,
       email: map.email ?? DEFAULTS.email,
+      instagramUrl: map.instagramUrl ?? DEFAULTS.instagramUrl,
+      tiktokUrl: map.tiktokUrl ?? DEFAULTS.tiktokUrl,
+      facebookUrl: map.facebookUrl ?? DEFAULTS.facebookUrl,
+      googleBusinessUrl: map.googleBusinessUrl ?? DEFAULTS.googleBusinessUrl,
       deliveryFeeGhs: map.deliveryFeeGhs ? Number(map.deliveryFeeGhs) : DEFAULTS.deliveryFeeGhs,
       freeDeliveryThresholdGhs:
         map.freeDeliveryThresholdGhs === "" || map.freeDeliveryThresholdGhs == null

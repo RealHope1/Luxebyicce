@@ -84,6 +84,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                     addressCountry: "GH",
                   },
                   areaServed: "Ghana",
+                  sameAs: [
+                    settings.instagramUrl,
+                    settings.tiktokUrl,
+                    settings.facebookUrl,
+                    settings.googleBusinessUrl,
+                  ].filter(Boolean),
                   priceRange: "GH₵",
                   currenciesAccepted: "GHS",
                   paymentAccepted: "Mobile Money, MTN MoMo, Telecel Cash, AT Money, Visa, Mastercard",

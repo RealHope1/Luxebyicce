@@ -31,6 +31,16 @@ export default async function AdminSettingsPage() {
             <Field label="Free delivery above (GH₵, blank = never)"><input name="freeDeliveryThresholdGhs" type="number" step="0.01" min="0" defaultValue={settings.freeDeliveryThresholdGhs ?? ""} className={inputCls} /></Field>
           </div>
           <Field label="Announcement bar"><input name="announcement" defaultValue={settings.announcement} className={inputCls} /></Field>
+          <div className="pt-2 border-t border-blush-100">
+            <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-blush-600 mb-3">Social profiles & Google</p>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="Instagram URL"><input name="instagramUrl" type="url" defaultValue={settings.instagramUrl} className={inputCls} /></Field>
+              <Field label="TikTok URL"><input name="tiktokUrl" type="url" defaultValue={settings.tiktokUrl} className={inputCls} /></Field>
+              <Field label="Facebook URL"><input name="facebookUrl" type="url" defaultValue={settings.facebookUrl} className={inputCls} /></Field>
+              <Field label="Google Business Profile URL"><input name="googleBusinessUrl" type="url" defaultValue={settings.googleBusinessUrl} placeholder="https://g.page/..." className={inputCls} /></Field>
+            </div>
+            <p className="mt-2 text-[11px] text-muted">Leave blank to hide a link. Find your Google Business link via “Share profile” in your Google Business Profile manager.</p>
+          </div>
           <button disabled={!isSuper} className="bg-blush-700 hover:bg-blush-800 disabled:opacity-40 text-white font-bold text-sm px-8 py-3 rounded-full transition">
             Save settings
           </button>

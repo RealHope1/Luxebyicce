@@ -98,13 +98,13 @@ SHOP NOW button) to opted-in subscribers via the WhatsApp Cloud API.
   for the intro broadcast; product cards go to warm subscribers.
 - Campaigns are throttled (~3 msg/sec) and batched; `/api/cron/campaigns`
   activates scheduled campaigns and drains in-flight sends within the
-  function time budget. The Hobby plan allows only **one Vercel cron per
-  day** (`vercel.json` runs it daily at 06:00 UTC as a fallback). For
-  near-real-time delivery, point a free external cron (e.g. cron-job.org)
-  at `https://icceclassic.shop/api/cron/campaigns` every 5 minutes with
-  header `Authorization: Bearer <CRON_SECRET>` — or upgrade to Pro for
-  frequent Vercel crons. Products already queued in an unfinished
-  campaign are skipped automatically (duplicate-ad protection).
+  function time budget. Vercel Cron Jobs are **not enabled** in
+  `vercel.json` (Hobby plan provisioning issues) — point a free external
+  cron (e.g. cron-job.org) at `https://icceclassic.shop/api/cron/campaigns`
+  every 5 minutes with header `Authorization: Bearer <CRON_SECRET>`, or
+  upgrade to Pro and re-add a `crons` entry. Products already queued in
+  an unfinished campaign are skipped automatically (duplicate-ad
+  protection).
 
 ## 4. Vercel
 
@@ -128,7 +128,14 @@ SHOP NOW button) to opted-in subscribers via the WhatsApp Cloud API.
 5. Deploy. Then configure:
    - `NEXT_PUBLIC_SITE_URL` = `https://<your-domain>` (used for Paystack callbacks).
    - Paystack dashboard webhook URL → `https://<your-domain>/api/webhooks/paystack`.
+   - WhatsApp webhook URL → `https://<your-domain>/api/webhooks/whatsapp`
+     (verify token = `WHATSAPP_VERIFY_TOKEN`, subscribe to `messages` field).
    - Supabase Auth redirect URLs if Supabase Auth is enabled.
+   - **Admin → Settings → Social profiles & Google**: paste Instagram, TikTok,
+     Facebook and Google Business Profile URLs — they appear in the footer and
+     schema.org `sameAs` for SEO.
+   - Project Node.js version: **22.x** (Project Settings → General). Newer
+     versions can fail build provisioning on the Hobby plan.
 6. Run `npx prisma migrate deploy` + `npx prisma db seed` against the production
    `DATABASE_URL` (e.g. `vercel env pull` locally, or run from CI).
 
