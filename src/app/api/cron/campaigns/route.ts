@@ -20,12 +20,12 @@ async function handle(req: NextRequest) {
     // For faster delivery, point an external cron (e.g. cron-job.org) at this
     // endpoint every few minutes with `Authorization: Bearer $CRON_SECRET`.
     const deadline = Date.now() + 50_000;
-    let results = await processDueCampaigns(40);
-    while (Date.now() < deadline && results.some((r) => (r as { remaining?: number }).remaining > 0)) {
-      const next = await processDueCampaigns(40);
-      const progressed = next.some((r) => (r as { processed?: number }).processed > 0);
+    type Round = { processed: number; remaining: number; finished: boolean };
+    let results = (await processDueCampaigns(40)) as Round[];
+    while (Date.now() < deadline && results.some((r) => r.remaining > 0)) {
+      const next = (await processDueCampaigns(40)) as Round[];
       results = next;
-      if (!progressed) break;
+      if (!next.some((r) => r.processed > 0)) break;
     }
     return NextResponse.json({ ok: true, results });
   } catch (e) {

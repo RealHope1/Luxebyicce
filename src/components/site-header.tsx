@@ -11,7 +11,7 @@ export function SiteHeader({ settings }: { settings: BusinessSettings }) {
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <Image
-              src="/logo.png"
+              src="/logo.jpeg"
               alt={settings.storeName}
               width={40}
               height={40}

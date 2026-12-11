@@ -11,7 +11,7 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
         <div>
           <div className="flex items-center gap-2.5 mb-4">
             <Image
-              src="/logo.png"
+              src="/logo.jpeg"
               alt={settings.storeName}
               width={36}
               height={36}
