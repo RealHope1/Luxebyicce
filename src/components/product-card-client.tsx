@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Eye, Truck } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { AddToCartButton } from "@/components/add-to-cart-button";
@@ -64,12 +65,12 @@ export function ProductCardClient({ product, index = 0 }: { product: ProductCard
     >
       <Link href={`/products/${product.slug}`} className="relative block aspect-[4/5] bg-blush-100 overflow-hidden">
         {product.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={product.image}
             alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
           />
         ) : (
           <div className="w-full h-full grid place-items-center text-7xl">👗</div>

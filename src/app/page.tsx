@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Sparkles, MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { getBusinessSettings, whatsappLink } from "@/lib/business";
 import { getCategories, getProducts, getPromotions } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
@@ -39,7 +40,7 @@ export default async function HomePage() {
               >
                 {c.coverImage ? (
                   <div className="relative w-16 h-16 mx-auto rounded-2xl overflow-hidden group-hover:scale-105 group-hover:-rotate-2 transition-transform duration-300 shadow-sm">
-                    <img src={c.coverImage} alt={c.name} className="w-full h-full object-cover" loading="lazy" />
+                    <Image src={c.coverImage} alt={c.name} fill sizes="64px" className="object-cover" />
                   </div>
                 ) : (
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blush-100 to-blush-200 grid place-items-center text-2xl group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
@@ -99,6 +100,92 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Brand story */}
+      <section className="bg-gradient-to-br from-blush-50 via-white to-plum-50/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+              <SectionHeader
+                eyebrow="Our Story"
+                title={`The house of ${settings.storeName}`}
+                subtitle="Born in Kumasi, built for women who refuse to blend in."
+              />
+              <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-[#5c4350]">
+                <p>
+                  {settings.storeName} started with a simple belief — that every woman deserves to feel like
+                  the main character, not a supporting act. What began as a small collection of carefully
+                  sourced handbags and heels in Kumasi has grown into a destination for timeless pieces that
+                  outlive trends.
+                </p>
+                <p>
+                  Every piece in our store is handpicked for quality, priced honestly, and delivered across
+                  Ghana. No endless scrolling through lookalike listings — just real products, real photos,
+                  and a team you can actually talk to on WhatsApp.
+                </p>
+              </div>
+              <div className="mt-7 grid sm:grid-cols-3 gap-4">
+                {[
+                  { icon: ShieldCheck, title: "Quality checked", text: "Every piece inspected before it reaches you" },
+                  { icon: Truck, title: "Ghana-wide delivery", text: "Fast, tracked delivery to your door" },
+                  { icon: MessageCircle, title: "WhatsApp concierge", text: "Real humans, quick answers, easy reordering" },
+                ].map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="bg-white rounded-2xl border border-blush-100 p-4">
+                    <Icon className="w-5 h-5 text-blush-600" />
+                    <p className="mt-2 text-[13px] font-extrabold text-ink">{title}</p>
+                    <p className="mt-0.5 text-[12px] text-muted leading-snug">{text}</p>
+                  </div>
+                ))}
+              </div>
+              <a
+                href={whatsappLink(settings.whatsappPrimary, `Hello ${settings.storeName}! I'd like to know more about your collection.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-7 inline-flex items-center gap-2 bg-gradient-to-r from-blush-500 to-blush-700 text-white font-bold text-sm px-7 py-3.5 rounded-full hover:opacity-95 transition shadow-card"
+              >
+                <MessageCircle className="w-4 h-4" /> Chat with us on WhatsApp
+              </a>
+            </div>
+
+            {/* Visit us */}
+            <div className="bg-white rounded-3xl border border-blush-100 overflow-hidden shadow-card">
+              <div className="relative h-64 sm:h-80">
+                <iframe
+                  title={`Map to ${settings.storeName}`}
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(`${settings.storeName} ${settings.location}`)}&output=embed`}
+                  className="absolute inset-0 w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-6">
+                <p className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+                  <MapPin className="w-4 h-4 text-blush-600" /> Visit the showroom
+                </p>
+                <p className="mt-1.5 text-[13px] text-[#5c4350] leading-relaxed">
+                  See, touch and try before you buy — our showroom is in {settings.location}.
+                  {settings.googleBusinessUrl && (
+                    <>
+                      {" "}
+                      <a href={settings.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-blush-700 hover:underline">
+                        Find us on Google
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+                <Link
+                  href="/products"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-bold tracking-wide text-blush-700 hover:text-blush-800 border-b border-blush-300 hover:border-blush-600 pb-0.5 transition-colors"
+                >
+                  SHOP THE COLLECTION <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
