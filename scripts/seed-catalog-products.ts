@@ -165,7 +165,7 @@ async function main() {
 
   let created = 0;
   let skippedImage = 0;
-  let skippedDup = 0;
+  const skippedDup = 0;
 
   for (const group of GROUPS) {
     const categoryId = catId.get(group.categorySlug);
@@ -188,7 +188,7 @@ async function main() {
 
       const color = group.colors[(seq - 1) % group.colors.length];
       const style = group.styles[(seq - 1) % group.styles.length];
-      let name = `${color} ${style} No. ${String(seq).padStart(2, "0")}`;
+      const name = `${color} ${style} No. ${String(seq).padStart(2, "0")}`;
       let slug = slugify(name);
       let n = 2;
       while (existingSlugs.has(slug)) {

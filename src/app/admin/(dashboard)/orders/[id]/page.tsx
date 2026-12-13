@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, hasRole } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
-import { updateOrderStatus, processRefund } from "@/app/admin/(dashboard)/orders/actions";
+import { updateOrderStatus, processRefund, resendOrderReceipt } from "@/app/admin/(dashboard)/orders/actions";
+import { OrderReceipt } from "@/components/order-receipt";
+import { getBusinessSettings } from "@/lib/business";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order detail" };
@@ -33,6 +35,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   const canRefund = hasRole(profile, ["SUPER_ADMIN", "STORE_ADMIN"]);
   const nextStatuses = NEXT_STATUSES[order.status] ?? [];
   const paidPayment = order.payments.find((p) => p.status === "SUCCESS");
+  const settings = await getBusinessSettings();
 
   return (
     <div>
@@ -83,7 +86,16 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </section>
 
           <section className="bg-white rounded-2xl border border-blush-100 p-6">
-            <h2 className="font-extrabold text-ink mb-3">Payments</h2>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-ink">Payments</h2>
+              {paidPayment && (
+                <form action={async () => { "use server"; await resendOrderReceipt(order.id); }}>
+                  <button className="text-[12px] font-bold text-blush-700 bg-blush-50 px-4 py-2 rounded-full hover:bg-blush-100 transition">
+                    Send receipt via WhatsApp
+                  </button>
+                </form>
+              )}
+            </div>
             {order.payments.map((p) => (
               <div key={p.id} className="text-[13px] space-y-1 py-2 border-b border-blush-50 last:border-0">
                 <div className="flex justify-between"><span className="text-muted">Ref</span><span className="font-mono font-bold">{p.reference}</span></div>
@@ -114,6 +126,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </section>
         </div>
       </div>
+
+      <section className="mt-6">
+        <h2 className="font-extrabold text-ink mb-3">Customer receipt</h2>
+        <div className="max-w-xl">
+          <OrderReceipt order={order} storeName={settings.storeName} />
+        </div>
+      </section>
     </div>
   );
 }

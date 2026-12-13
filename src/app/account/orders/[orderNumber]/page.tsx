@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireCustomer } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
+import { OrderReceipt } from "@/components/order-receipt";
+import { getBusinessSettings } from "@/lib/business";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order details" };
@@ -18,6 +20,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
     },
   });
   if (!order || order.profileId !== profile.id) notFound();
+  const settings = await getBusinessSettings();
 
   return (
     <div>
@@ -78,6 +81,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
           </section>
         </div>
       </div>
+
+      <section className="mt-6">
+        <h2 className="font-extrabold text-ink mb-3">Receipt</h2>
+        <div className="max-w-xl">
+          <OrderReceipt order={order} storeName={settings.storeName} />
+        </div>
+      </section>
     </div>
   );
 }

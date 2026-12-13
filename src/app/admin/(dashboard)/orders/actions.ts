@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, logAudit, hasRole } from "@/lib/auth";
 import { OrderStatus } from "@prisma/client";
-import { sendOrderStatusWhatsApp } from "@/lib/whatsapp";
+import { sendOrderStatusWhatsApp, sendOrderReceiptWhatsApp } from "@/lib/whatsapp";
 import { refundTransaction } from "@/lib/paystack";
+import { buildReceiptText } from "@/lib/receipt";
+import { getBusinessSettings } from "@/lib/business";
 
 const ALLOWED_TRANSITIONS: Record<string, OrderStatus[]> = {
   PENDING_PAYMENT: ["CANCELLED"],
@@ -44,6 +46,25 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
 
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
+  return { ok: true };
+}
+
+export async function resendOrderReceipt(orderId: string) {
+  const profile = await requireAdmin();
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { items: true, payments: true },
+  });
+  if (!order) return { error: "Order not found" };
+  if (!order.payments.some((p) => p.status === "SUCCESS")) {
+    return { error: "No successful payment — receipt only sends after payment is received" };
+  }
+
+  const settings = await getBusinessSettings();
+  const result = await sendOrderReceiptWhatsApp(order.phone, buildReceiptText(order, settings.storeName));
+  if (!result.ok) return { error: result.error ?? "Failed to send receipt" };
+
+  await logAudit(profile.id, profile.roles[0]?.role, "ORDER_RECEIPT_SENT", "order", orderId, {});
   return { ok: true };
 }
 

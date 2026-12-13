@@ -147,6 +147,13 @@ export async function sendOtpWhatsApp(phone: string, code: string): Promise<What
   return sendWhatsAppTemplate(phone, env.WHATSAPP_OTP_TEMPLATE_NAME, [code]);
 }
 
+export async function sendOrderReceiptWhatsApp(
+  phone: string,
+  receiptText: string
+): Promise<WhatsAppSendResult> {
+  return sendWhatsAppText(phone, receiptText);
+}
+
 export async function sendOrderConfirmationWhatsApp(
   phone: string,
   orderNumber: string,

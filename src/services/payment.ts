@@ -1,15 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
-import { sendOrderConfirmationWhatsApp } from "@/lib/whatsapp";
+import { sendOrderReceiptWhatsApp } from "@/lib/whatsapp";
+import { buildReceiptText, type ReceiptOrder } from "@/lib/receipt";
 import { getBusinessSettings } from "@/lib/business";
-import { formatCurrency } from "@/lib/utils";
 import type { PaystackVerifyResponse } from "@/lib/paystack";
 
 export async function completeSuccessfulPayment(paymentId: string, tx: NonNullable<PaystackVerifyResponse["data"]>) {
   const result = await prisma.$transaction(async (db) => {
     const payment = await db.payment.findUnique({
       where: { id: paymentId },
-      include: { order: { include: { items: true } } },
+      include: { order: { include: { items: true, payments: true } } },
     });
     if (!payment) throw new Error("Payment not found");
 
@@ -66,11 +66,14 @@ export async function completeSuccessfulPayment(paymentId: string, tx: NonNullab
 
   if (!result.alreadyProcessed && result.order) {
     const settings = await getBusinessSettings();
-    await sendOrderConfirmationWhatsApp(
-      result.order.phone,
-      result.order.orderNumber,
-      formatCurrency(Number(result.order.total), result.order.currency)
-    ).catch(() => {});
+    const receiptOrder = result.order as ReceiptOrder;
+    // Refresh payments so the receipt reflects the just-confirmed payment.
+    const fresh = await prisma.order.findUnique({
+      where: { id: receiptOrder.id },
+      include: { items: true, payments: true },
+    });
+    const receipt = fresh ?? receiptOrder;
+    await sendOrderReceiptWhatsApp(receipt.phone, buildReceiptText(receipt, settings.storeName)).catch(() => {});
     await prisma.notification.create({
       data: {
         profileId: result.order.profileId,

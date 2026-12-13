@@ -27,8 +27,19 @@ Target architecture: **GitHub → Vercel** (app) · **Supabase** (Postgres + Aut
    JPG/PNG/WebP/AVIF). Product images can be uploaded via the admin product
    form once `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_...`) is set. URLs under
    `/images/...` in `public/` also work without storage.
-8. **Auth**: the app uses a custom OTP + session flow. To also enable Supabase Auth
-   email/social login later, configure providers in Authentication → Providers.
+8. **Auth**: the app uses a custom OTP + session flow. **Google sign-in** is
+   built in ("Continue with Google" on `/auth/login`, backed by Supabase Auth
+   OAuth). To enable it:
+   - Supabase Dashboard → Authentication → Providers → **Google** → enable and
+     follow the guided setup (it creates the Google OAuth client for you, or
+     paste your own Client ID/Secret from Google Cloud Console).
+   - Authentication → URL Configuration → add redirect URL
+     `https://icceclassic.shop/auth/callback` (and `http://localhost:3000/auth/callback`
+     for local dev).
+   - No new env vars are needed — it uses the existing
+     `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` /
+     `SUPABASE_SERVICE_ROLE_KEY`. Admin sign-in via Google still requires the
+     account to hold an admin role (enforced server-side in `/api/auth/session`).
    RLS: Prisma connects as `postgres` (bypasses RLS). The migration in step 5
    enables deny-by-default RLS so the `anon`/`authenticated` keys cannot read
    tables directly — the app itself always queries via the server.
