@@ -91,7 +91,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               {paidPayment && (
                 <form action={async () => { "use server"; await resendOrderReceipt(order.id); }}>
                   <button className="text-[12px] font-bold text-blush-700 bg-blush-50 px-4 py-2 rounded-full hover:bg-blush-100 transition">
-                    Send receipt via WhatsApp
+                    Send receipt to customer
                   </button>
                 </form>
               )}
@@ -128,7 +128,16 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       </div>
 
       <section className="mt-6">
-        <h2 className="font-extrabold text-ink mb-3">Customer receipt</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 className="font-extrabold text-ink">Customer receipt</h2>
+          {paidPayment && (
+            <form action={async () => { "use server"; await resendOrderReceipt(order.id); }}>
+              <button className="text-[12px] font-bold text-white bg-blush-700 px-5 py-2 rounded-full hover:bg-blush-800 transition">
+                Send receipt to customer via WhatsApp
+              </button>
+            </form>
+          )}
+        </div>
         <div className="max-w-xl">
           <OrderReceipt order={order} storeName={settings.storeName} />
         </div>
