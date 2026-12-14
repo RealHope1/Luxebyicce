@@ -186,6 +186,84 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FAQ */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <SectionHeader
+          eyebrow="Good to Know"
+          title="Questions, answered"
+          subtitle="Everything you need to know before you order."
+        />
+        <div className="mt-6 space-y-3">
+          {[
+            {
+              q: "How do I place an order?",
+              a: `Browse the collection, add items to your bag and check out online — or message us on WhatsApp at ${settings.whatsappPrimary} and we'll take care of everything for you.`,
+            },
+            {
+              q: "What payment methods do you accept?",
+              a: "We accept Mobile Money (MTN MoMo, Telecel Cash, AirtelTigo Money), Visa and Mastercard through Paystack — all payments are secure and confirmed instantly.",
+            },
+            {
+              q: "Do you deliver outside Kumasi?",
+              a: `Yes — we deliver nationwide across Ghana. Delivery is GH₵${settings.deliveryFeeGhs} and free on orders over GH₵${settings.freeDeliveryThresholdGhs ?? "500"}.`,
+            },
+            {
+              q: "Can I see the products before buying?",
+              a: `Absolutely — visit our showroom in ${settings.location}, or ask us on WhatsApp for more photos and details of any piece.`,
+            },
+            {
+              q: "How do I track my order?",
+              a: "Once your payment is confirmed, you'll receive a WhatsApp receipt with your order number. You can track updates in your account or on our Track Order page.",
+            },
+          ].map(({ q, a }) => (
+            <details key={q} className="group bg-white rounded-2xl border border-blush-100 px-6 py-4 open:shadow-card transition-shadow">
+              <summary className="cursor-pointer text-[14px] font-extrabold text-ink list-none flex items-center justify-between">
+                {q}
+                <span className="text-blush-500 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p className="mt-3 text-[13.5px] text-[#5c4350] leading-relaxed">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "How do I place an order?",
+                acceptedAnswer: { "@type": "Answer", text: `Browse the collection and check out online, or message us on WhatsApp. Orders are confirmed instantly after payment.` },
+              },
+              {
+                "@type": "Question",
+                name: "What payment methods do you accept?",
+                acceptedAnswer: { "@type": "Answer", text: "Mobile Money (MTN MoMo, Telecel Cash, AirtelTigo Money), Visa and Mastercard via Paystack." },
+              },
+              {
+                "@type": "Question",
+                name: "Do you deliver outside Kumasi?",
+                acceptedAnswer: { "@type": "Answer", text: `Yes, we deliver nationwide across Ghana. Delivery is GH₵${settings.deliveryFeeGhs}, free on orders over GH₵${settings.freeDeliveryThresholdGhs ?? "500"}.` },
+              },
+              {
+                "@type": "Question",
+                name: "Can I see the products before buying?",
+                acceptedAnswer: { "@type": "Answer", text: `Yes — visit our showroom in ${settings.location} or request more photos on WhatsApp.` },
+              },
+              {
+                "@type": "Question",
+                name: "How do I track my order?",
+                acceptedAnswer: { "@type": "Answer", text: "You receive a WhatsApp receipt with your order number after payment, and can track updates in your account." },
+              },
+            ],
+          }),
+        }}
+      />
     </div>
   );
 }
