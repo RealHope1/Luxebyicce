@@ -44,13 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: s.storeName,
       title,
       description,
-      images: [{ url: "/images/bag/b1.jpeg", width: 800, height: 800, alt: `${s.storeName} — premium fashion` }],
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: `${s.storeName} — premium fashion` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/images/bag/b1.jpeg"],
+      images: ["/og-image.jpg"],
     },
     robots: { index: true, follow: true },
     verification: env.GOOGLE_SITE_VERIFICATION
@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   slogan: settings.slogan,
                   description: settings.slogan,
                   logo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/logo.jpeg`,
-                  image: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/images/bag/b1.jpeg`,
+                  image: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop"}/og-image.jpg`,
                   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://icceclassic.shop",
                   telephone: settings.whatsappPrimary || "+233247559387",
                   address: {
