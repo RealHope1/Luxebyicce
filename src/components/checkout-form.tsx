@@ -59,6 +59,38 @@ export function CheckoutForm({ settings }: { settings: BusinessSettings }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Checkout failed");
       if (data.authorizationUrl) {
+        // Preferred: open Paystack's inline popup so the customer stays on
+        // our branded checkout. Falls back to the hosted page on any failure.
+        const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
+        if (data.accessCode && publicKey) {
+          try {
+            await loadPaystackScript();
+            window.PaystackPop?.setup({
+              key: publicKey,
+              access_code: data.accessCode,
+              email: form.email || `${data.orderNumber}@luxebyicce.com`,
+              amount: Math.round(Number(data.total) * 100),
+              ref: data.reference,
+              metadata: {
+                orderId: data.orderNumber,
+                custom_fields: [
+                  { display_name: "Order", variable_name: "order", value: data.orderNumber },
+                ],
+              },
+              callback_url: `${window.location.origin}/api/payments/verify?reference=${data.reference}`,
+              onSuccess: (tx: { reference?: string }) => {
+                window.location.href = `/api/payments/verify?reference=${tx?.reference ?? data.reference}`;
+              },
+              onClose: () => {
+                setSubmitting(false);
+                setError("Payment window closed — your order is saved. Complete payment from Track Order or contact us on WhatsApp.");
+              },
+            });
+            return;
+          } catch {
+            // Fall through to hosted checkout redirect.
+          }
+        }
         window.location.href = data.authorizationUrl;
         return;
       }
@@ -85,6 +117,13 @@ export function CheckoutForm({ settings }: { settings: BusinessSettings }) {
     <form onSubmit={submit}>
       <h1 className="text-3xl font-extrabold text-ink">Checkout</h1>
       <p className="text-[13px] text-muted mt-1">Complete your order — pay securely with Paystack (MoMo, cards).</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {["SSL-secured payment", "Order saved before you pay", "WhatsApp receipt after payment", "Ghana-wide delivery"].map((t) => (
+          <span key={t} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blush-800 bg-blush-50 border border-blush-100 rounded-full px-3 py-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-blush-600" /> {t}
+          </span>
+        ))}
+      </div>
 
       <div className="mt-8 grid lg:grid-cols-[1fr_360px] gap-8 items-start">
         <div className="space-y-6">
@@ -176,6 +215,30 @@ export function CheckoutForm({ settings }: { settings: BusinessSettings }) {
 
 const inputCls =
   "w-full rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-base lg:text-sm outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-200";
+
+declare global {
+  interface Window {
+    PaystackPop?: {
+      setup: (config: Record<string, unknown>) => void;
+    };
+  }
+}
+
+let paystackScriptPromise: Promise<void> | null = null;
+function loadPaystackScript(): Promise<void> {
+  if (window.PaystackPop) return Promise.resolve();
+  if (!paystackScriptPromise) {
+    paystackScriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://js.paystack.co/v1/inline.js";
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("Failed to load Paystack"));
+      document.body.appendChild(s);
+    });
+  }
+  return paystackScriptPromise;
+}
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

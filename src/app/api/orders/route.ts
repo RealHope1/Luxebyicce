@@ -75,8 +75,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       authorizationUrl: init.authorization_url,
+      accessCode: init.access_code,
       reference: payment.reference,
       orderNumber: order.orderNumber,
+      total: order.total,
+      currency: order.currency,
     });
   } catch (e) {
     console.error("Paystack init failed", e);
