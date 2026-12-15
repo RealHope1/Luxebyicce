@@ -210,6 +210,27 @@ export async function createOrderFromCheckout(input: unknown, profileId?: string
     return created;
   });
 
+  // Keep the customer profile in sync with the details they typed at checkout.
+  // Runs after the order transaction so a profile conflict can never block a sale.
+  if (profileId) {
+    try {
+      const existing = await prisma.profile.findUnique({ where: { id: profileId } });
+      if (existing) {
+        const update: Prisma.ProfileUpdateInput = {};
+        if (data.customerName && existing.fullName !== data.customerName) {
+          update.fullName = data.customerName;
+        }
+        if (!existing.phone) update.phone = phone;
+        if (!existing.email && data.email) update.email = data.email.toLowerCase();
+        if (Object.keys(update).length > 0) {
+          await prisma.profile.update({ where: { id: profileId }, data: update });
+        }
+      }
+    } catch {
+      // Non-fatal — order details remain the source of truth on the order itself.
+    }
+  }
+
   return {
     orderId: order.id,
     orderNumber,
