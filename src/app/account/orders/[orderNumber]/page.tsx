@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Hash } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireCustomer } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
@@ -26,6 +27,23 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
     <div>
       <h1 className="text-2xl font-extrabold text-ink">{order.orderNumber}</h1>
       <p className="text-[13px] text-muted mt-1">Placed {order.createdAt.toLocaleString("en-GH")}</p>
+
+      {(() => {
+        const paid = order.payments.find((p) => p.status === "SUCCESS");
+        return paid ? (
+          <div className="mt-4 inline-flex items-center gap-3 rounded-xl bg-ink text-white px-4 py-3">
+            <Hash className="w-4 h-4 text-blush-300 shrink-0" />
+            <div>
+              <p className="text-[9px] font-extrabold tracking-[0.2em] uppercase text-blush-300">Tracking number</p>
+              <p className="font-mono font-bold text-[13px]">{paid.reference}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-4 text-[12px] text-muted bg-blush-50 rounded-xl px-4 py-3 max-w-md">
+            Your tracking number is generated once payment is confirmed.
+          </p>
+        );
+      })()}
 
       <div className="mt-6 grid lg:grid-cols-2 gap-6">
         <section className="bg-white rounded-2xl border border-blush-100 p-6">

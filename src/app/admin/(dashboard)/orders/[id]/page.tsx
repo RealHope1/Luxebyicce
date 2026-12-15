@@ -44,6 +44,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         <div>
           <h1 className="text-2xl font-extrabold text-ink">{order.orderNumber}</h1>
           <p className="text-[12px] text-muted">{order.createdAt.toLocaleString("en-GH")} · {order.customerName} · {order.phone}</p>
+          {paidPayment && (
+            <p className="mt-1 text-[12px]">
+              <span className="text-[10px] font-extrabold tracking-[0.18em] uppercase text-blush-600">Tracking no. </span>
+              <span className="font-mono font-bold text-ink">{paidPayment.reference}</span>
+            </p>
+          )}
         </div>
         <span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-blush-100 text-blush-700 uppercase">{order.status.toLowerCase().replace(/_/g, " ")}</span>
       </div>

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/security";
 import { formatCurrency } from "@/lib/utils";
-import { Package, CheckCircle2 } from "lucide-react";
+import { Package, CheckCircle2, Hash } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Track your order" };
@@ -30,7 +30,11 @@ export default async function TrackOrderPage({
   if (orderNumber && phone) {
     order = await prisma.order.findUnique({
       where: { orderNumber },
-      include: { items: true, statusHistory: { orderBy: { createdAt: "asc" } } },
+      include: {
+        items: true,
+        payments: { where: { status: "SUCCESS" }, take: 1 },
+        statusHistory: { orderBy: { createdAt: "asc" } },
+      },
     }).catch(() => null);
     if (!order || order.phone !== normalizePhone(phone)) {
       order = null;
@@ -74,6 +78,21 @@ export default async function TrackOrderPage({
               {order.status.toLowerCase().replace(/_/g, " ")}
             </span>
           </div>
+
+          {/* Tracking number — only revealed after payment is confirmed */}
+          {order.payments[0] ? (
+            <div className="mt-4 flex items-center gap-3 rounded-xl bg-ink text-white px-4 py-3">
+              <Hash className="w-4 h-4 text-blush-300 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[9px] font-extrabold tracking-[0.2em] uppercase text-blush-300">Tracking number</p>
+                <p className="font-mono font-bold text-[13px] truncate">{order.payments[0].reference}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-4 text-[12px] text-muted bg-blush-50 rounded-xl px-4 py-3">
+              🔒 Your tracking number is generated once payment is confirmed — complete payment to unlock it.
+            </p>
+          )}
 
           {/* Progress */}
           {stepIndex >= 0 && (

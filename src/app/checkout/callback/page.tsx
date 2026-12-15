@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, XCircle, Clock, ArrowRight } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ArrowRight, Hash } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
 
@@ -42,6 +42,15 @@ export default async function CheckoutCallbackPage({
           <div className="flex justify-between text-[13px]"><span className="text-muted">Order</span><span className="font-bold">{order.orderNumber}</span></div>
           <div className="flex justify-between text-[13px] mt-2"><span className="text-muted">Status</span><span className="font-bold capitalize">{order.status.toLowerCase().replace(/_/g, " ")}</span></div>
           <div className="flex justify-between text-[13px] mt-2"><span className="text-muted">Total</span><span className="font-bold text-blush-700">{formatCurrency(Number(order.total), order.currency)}</span></div>
+          {(() => {
+            const paid = order.payments.find((p) => p.status === "SUCCESS");
+            return paid ? (
+              <div className="mt-4 rounded-xl bg-ink text-white px-4 py-3 text-left">
+                <p className="text-[9px] font-extrabold tracking-[0.2em] uppercase text-blush-300 flex items-center gap-1"><Hash className="w-3 h-3" /> Tracking number</p>
+                <p className="font-mono font-bold text-[13px] mt-0.5">{paid.reference}</p>
+              </div>
+            ) : null;
+          })()}
           <p className="mt-4 text-[12px] text-muted leading-relaxed">
             We&apos;ll send order updates on WhatsApp{order.phone ? ` to ${order.phone}` : ""}. Save your order number to track delivery.
           </p>
