@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { getProductBySlug, getProducts, getRelatedProducts } from "@/lib/data";
 import { formatCurrency } from "@/lib/utils";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchase } from "@/components/product-purchase";
@@ -10,6 +10,16 @@ import { getBusinessSettings } from "@/lib/business";
 import { MessageCircle } from "lucide-react";
 
 export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const { items } = await getProducts({ pageSize: 200 });
+    return items.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
