@@ -6,7 +6,7 @@ import { getCategories, getProducts, getPromotions } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { HeroCarousel } from "@/components/hero-carousel";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
   const settings = await getBusinessSettings();

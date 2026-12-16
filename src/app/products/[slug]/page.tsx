@@ -9,7 +9,7 @@ import { productAdText, whatsappShareUrl } from "@/lib/share";
 import { getBusinessSettings } from "@/lib/business";
 import { MessageCircle } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

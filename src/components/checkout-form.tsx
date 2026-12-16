@@ -65,23 +65,21 @@ export function CheckoutForm({ settings }: { settings: BusinessSettings }) {
         if (data.accessCode && publicKey) {
           try {
             await loadPaystackScript();
-            window.PaystackPop?.setup({
-              key: publicKey,
-              access_code: data.accessCode,
-              email: form.email || `${data.orderNumber}@luxebyicce.com`,
-              amount: Math.round(Number(data.total) * 100),
-              ref: data.reference,
-              metadata: {
-                orderId: data.orderNumber,
-                custom_fields: [
-                  { display_name: "Order", variable_name: "order", value: data.orderNumber },
-                ],
-              },
-              callback_url: `${window.location.origin}/api/payments/verify?reference=${data.reference}`,
-              onSuccess: (tx: { reference?: string }) => {
+            if (!window.PaystackPop) throw new Error("Paystack popup unavailable");
+            const popup = new window.PaystackPop();
+            popup.resumeTransaction(data.accessCode, {
+              onSuccess: (tx) => {
                 window.location.href = `/api/payments/verify?reference=${tx?.reference ?? data.reference}`;
               },
-              onClose: () => {
+              onCancel: () => {
+                setSubmitting(false);
+                setError("Payment cancelled — your order is saved. You can complete payment from Track Order or contact us on WhatsApp.");
+              },
+              onError: () => {
+                setSubmitting(false);
+                window.location.href = data.authorizationUrl;
+              },
+              onAbandoned: () => {
                 setSubmitting(false);
                 setError("Payment window closed — your order is saved. Complete payment from Track Order or contact us on WhatsApp.");
               },
@@ -218,8 +216,16 @@ const inputCls =
 
 declare global {
   interface Window {
-    PaystackPop?: {
-      setup: (config: Record<string, unknown>) => void;
+    PaystackPop?: new () => {
+      resumeTransaction: (
+        accessCode: string,
+        callbacks: {
+          onSuccess?: (tx: { reference?: string }) => void;
+          onCancel?: () => void;
+          onError?: (err: { message?: string }) => void;
+          onAbandoned?: () => void;
+        }
+      ) => void;
     };
   }
 }
@@ -230,7 +236,7 @@ function loadPaystackScript(): Promise<void> {
   if (!paystackScriptPromise) {
     paystackScriptPromise = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = "https://js.paystack.co/v1/inline.js";
+      s.src = "https://js.paystack.co/v2/inline.js";
       s.async = true;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error("Failed to load Paystack"));
