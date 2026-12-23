@@ -32,8 +32,8 @@ const DEFAULTS: BusinessSettings = {
   tiktokUrl: "https://www.tiktok.com/@luxebyicce",
   facebookUrl: "https://www.facebook.com/luxebyicce",
   googleBusinessUrl: "",
-  deliveryFeeGhs: 15,
-  freeDeliveryThresholdGhs: 500,
+  deliveryFeeGhs: 40,
+  freeDeliveryThresholdGhs: null,
   announcement: "A little luxury for every day · Kumasi, Ghana",
 };
 
