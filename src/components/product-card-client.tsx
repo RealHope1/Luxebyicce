@@ -76,8 +76,8 @@ export function ProductCardClient({ product, index = 0 }: { product: ProductCard
           <div className="w-full h-full grid place-items-center text-7xl">👗</div>
         )}
         {discount > 0 && (
-          <span className="absolute top-3 left-3 bg-blush-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full animate-fade-in">
-            -{discount}%
+          <span className="absolute top-3 left-3 bg-gradient-to-r from-blush-600 to-plum-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-md animate-fade-in tracking-wide">
+            SALE −{discount}%
           </span>
         )}
         {product.isNewArrival && (
@@ -116,9 +116,14 @@ export function ProductCardClient({ product, index = 0 }: { product: ProductCard
               {formatCurrency(price)}
             </span>
             {compareAt && compareAt > price && (
-              <span className="block text-[11px] text-muted line-through">
-                {formatCurrency(compareAt)}
-              </span>
+              <>
+                <span className="block text-[11px] text-muted line-through">
+                  {formatCurrency(compareAt)}
+                </span>
+                <span className="block text-[10px] font-bold text-green-600">
+                  You save {formatCurrency(compareAt - price)}
+                </span>
+              </>
             )}
           </div>
           <AddToCartButton
@@ -162,6 +167,9 @@ export function ProductCardClient({ product, index = 0 }: { product: ProductCard
                   <span className="text-[14px] font-extrabold text-blush-700">{formatCurrency(price)}</span>
                   {compareAt && compareAt > price && (
                     <span className="ml-1.5 text-[10.5px] text-muted line-through">{formatCurrency(compareAt)}</span>
+                  )}
+                  {discount > 0 && (
+                    <span className="ml-1.5 text-[10px] font-extrabold text-blush-600">−{discount}%</span>
                   )}
                 </div>
                 <Link

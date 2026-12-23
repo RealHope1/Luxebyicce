@@ -158,12 +158,21 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="mt-5 flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-blush-700">{formatCurrency(price)}</span>
             {compareAt && compareAt > price && (
-              <>
-                <span className="text-lg text-muted line-through">{formatCurrency(compareAt)}</span>
-                <span className="bg-blush-100 text-blush-700 text-[11px] font-bold px-2.5 py-1 rounded-full">Save {discount}%</span>
-              </>
+              <span className="text-lg text-muted line-through">{formatCurrency(compareAt)}</span>
+            )}
+            {discount > 0 && (
+              <span className="bg-gradient-to-r from-blush-600 to-plum-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+                −{discount}% OFF
+              </span>
             )}
           </div>
+          {compareAt && compareAt > price && (
+            <div className="mt-2 inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-[12px] font-bold px-3.5 py-2 rounded-xl">
+              <span>You save {formatCurrency(compareAt - price)}</span>
+              <span className="text-green-300">•</span>
+              <span>Limited-time sale price</span>
+            </div>
+          )}
           <p className="mt-1 text-[12px] font-semibold text-muted">
             SKU: {product.sku} · {product.stockQuantity > 0 ? "In stock" : "Out of stock"}
           </p>
