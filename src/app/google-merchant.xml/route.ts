@@ -47,7 +47,7 @@ export async function GET() {
 
       return `    <item>
       <g:id>${xmlEscape(p.sku || p.id)}</g:id>
-      <g:title>${xmlEscape(p.name)}</g:title>
+      <g:title>${xmlEscape(p.name.trim().replace(/\s+/g, " "))}</g:title>
       <g:description>${xmlEscape(description)}</g:description>
       <g:link>${xmlEscape(link)}</g:link>
       <g:image_link>${xmlEscape(image)}</g:image_link>
