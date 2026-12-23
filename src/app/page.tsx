@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles, MapPin, MessageCircle, ShieldCheck, Truck } from 
 import { getBusinessSettings, whatsappLink } from "@/lib/business";
 import { getCategories, getProducts, getPromotions } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
+import { jsonLdScript } from "@/lib/utils";
 import { HeroCarousel } from "@/components/hero-carousel";
 
 export const revalidate = 300;
@@ -231,7 +232,7 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdScript({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: [

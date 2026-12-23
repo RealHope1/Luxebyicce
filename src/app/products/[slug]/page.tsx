@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProductBySlug, getProducts, getRelatedProducts } from "@/lib/data";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, jsonLdScript } from "@/lib/utils";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchase } from "@/components/product-purchase";
 import { Stars } from "@/components/stars";
@@ -129,7 +129,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <nav className="text-[12px] text-muted mb-6">
         <Link href="/" className="hover:text-blush-700">Home</Link>
         <span className="mx-2">/</span>

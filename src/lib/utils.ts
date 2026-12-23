@@ -16,3 +16,8 @@ export function generateOrderNumber(): string {
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `${prefix}-${timestamp}-${random}`;
 }
+
+/** Serialize JSON-LD safely for inline <script> tags (escapes `<`). */
+export function jsonLdScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { QueryProvider } from "@/components/query-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { AuthHashNotice } from "@/components/auth-hash-notice";
+import { jsonLdScript } from "@/lib/utils";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -73,7 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
+                __html: jsonLdScript({
                   "@context": "https://schema.org",
                   "@type": "ClothingStore",
                   name: settings.storeName,
